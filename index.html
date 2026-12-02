@@ -281,7 +281,7 @@ el("pbtn").onclick=pOpen;
 el("pout").onclick=function(){ADM="";try{localStorage.removeItem("dp_admin")}catch(e){}pClose()};
 function plogin(){var p=el("plpw").value;if(!p)return;el("plmsg").textContent="Prüfe …";api("POST","/login",{pw:p}).then(function(j){if(j.ok){ADM=j.token;try{localStorage.setItem("dp_admin",ADM)}catch(e){}el("plpw").value="";el("plbox").hidden=true;el("plmsg").textContent="";pOpen()}else{el("plmsg").textContent=j.fehler=="gesperrt"?"Zu viele Fehlversuche. Bitte in "+j.minuten+" Minuten erneut versuchen.":j.gesperrt?"Falsches Passwort. Die Anmeldung ist jetzt für eine Stunde gesperrt.":"Falsches Passwort."}}).catch(function(){el("plmsg").textContent="Anmeldung gerade nicht möglich."})}
 el("plog").onclick=function(e){e.preventDefault();if(ADM){pOpen();return}el("plbox").hidden=!el("plbox").hidden;if(!el("plbox").hidden)el("plpw").focus()};
-el("plgo").onclick=plogin;el("plpw").onkeydown=function(e){if(e.key=="Enter")plogin()};
+el("pzu").onclick=pClose;el("plgo").onclick=plogin;el("plpw").onkeydown=function(e){if(e.key=="Enter")plogin()};
 el("pp").onclick=function(){PW.setDate(PW.getDate()-7);pZeig()};el("pn").onclick=function(){PW.setDate(PW.getDate()+7);pZeig()};
 el("pgrid").onclick=function(e){var b=e.target.closest?e.target.closest(".chip"):null;if(!b)return;var d=b.getAttribute("data-d"),s=b.getAttribute("data-s"),n=b.getAttribute("data-n"),p=tagPlan(d);if(p[s]==n)p[s]="";else p[s]=n;pZeig();pAend()};
 el("pgrid").onchange=function(e){var x=e.target;if(!x.classList||!x.classList.contains("pand")||!x.value)return;tagPlan(x.getAttribute("data-d"))[x.getAttribute("data-s")]=x.value;pZeig();pAend()};
