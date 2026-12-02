@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2f4538"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dienstplan">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#2f4238"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dienstplan"><meta name="format-detection" content="telephone=no"><title>Dienstplan · Bikehotel Freiburg</title>
 <style>
 :root{--bg:#f3f6f4;--card:#fff;--ink:#17211c;--mut:#6b7a72;--line:#e4e9e6;--brand:#2f4238;--acc:#2e9e62;--warn:#d9534f}
@@ -430,6 +430,7 @@ el("pza").onclick=function(){var n=el("pzn").value.trim(),p=el("pzp").value;if(!
 el("pzl").onclick=function(e){var b=e.target.closest?e.target.closest(".chip"):null;if(!b)return;var n=b.getAttribute("data-n");frage("Zugang von "+n+" wirklich löschen?","Die Person kann sich danach nicht mehr in der Planung anmelden.","Löschen",function(){apiA("POST","/admin/planer",{name:n,weg:true}).then(function(j){if(j.ok){PPL=j.planer;pzZeig();el("pzmsg").textContent="Zugang von "+n+" gelöscht."}})})};
 function abo(){hx(TEAM+"|kal|"+WER).then(function(h){var u="dienstplan-api.round-smoke-0890.workers.dev/kal?n="+encodeURIComponent(WER)+"&t="+h.slice(0,32);try{navigator.clipboard.writeText("https://"+u)}catch(e){}var x=document.getElementById("abohint");if(x)x.textContent="Abo-Link kopiert. Falls sich der Kalender nicht von selbst öffnet: in Google Kalender unter „Weitere Kalender → Per URL“ einfügen.";location.href="webcal://"+u});return false}
 el("drk").onclick=function(){window.print()};
+if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
 var PMX="";
 function pMa(){var h="";WN.forEach(function(n){h+='<button type="button" class="chip'+(PMX==n?" konf":"")+'" data-m="'+esc(n)+'">'+(PMX==n?esc(n)+" wirklich entfernen?":(istHM(n)?"🛠️ ":"")+esc(n)+(ST.geb&&ST.geb[n]?" · 🎂 "+esc(ST.geb[n]):"")+(PTEL[n]?" · 📱":"")+(istTZ(n)?" · Teilzeit":"")+(nur2(n)?" · nur 2. Frühstück":"")+(ST.ende&&ST.ende[n]?" · bis "+kurz(ST.ende[n])+ST.ende[n].slice(2,4):"")+" ×")+"</button>"});el("pmal").innerHTML=h}
 function pMaSave(tx,gn,g,en){apiA("PUT","/admin/namen",{namen:WN,hm:HM}).then(function(j){if(!j.ok)throw 0;WN=j.namen;HM=j.hm||[];if(gn){if(g)ST.geb[gn]=g;if(en){if(!ST.ende)ST.ende={};ST.ende[gn]=en}return stSave(tx)}el("pmmsg").textContent=tx;pZeig()}).catch(function(){el("pmmsg").textContent="Speichern fehlgeschlagen. Bitte Seite neu laden."})}
