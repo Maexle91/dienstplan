@@ -8,7 +8,7 @@
 body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--brand);color:#fff;padding:18px 20px}
 header div{max-width:1200px;margin:0 auto}
-.hd{display:flex;align-items:center;gap:16px}.logo{height:52px;width:auto;background:#fff;border-radius:10px;padding:5px 9px;box-sizing:border-box}header h1{margin:0;font-size:19px;letter-spacing:.16em;font-weight:700}
+.hd{display:flex;align-items:center;gap:16px}.logo{cursor:pointer;height:52px;width:auto;background:#fff;border-radius:10px;padding:5px 9px;box-sizing:border-box}header h1{margin:0;font-size:19px;letter-spacing:.16em;font-weight:700}
 header p{margin:3px 0 0;font-size:11px;opacity:.75;letter-spacing:.28em}
 .nav{display:flex;align-items:center;gap:8px;max-width:1232px;margin:18px auto 4px;padding:0 16px}
 .nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;height:44px;min-width:44px;font-size:20px;cursor:pointer}
@@ -385,6 +385,7 @@ el("fnein").onclick=function(){el("fbg").hidden=true;FJA=null};el("fzw").onclick
 function inZeig(){var s=el("inn"),v=s.value,h="";WN.forEach(function(n){h+='<option value="'+esc(n)+'"'+(n==v?" selected":"")+">"+esc(n)+(PWU[n]&&PWU[n].intern?" 🔒":"")+"</option>"});s.innerHTML=h;if(document.activeElement!=el("int"))el("int").value=(PWU[s.value]&&PWU[s.value].intern)||""}
 el("inn").onchange=function(){el("int").value=(PWU[this.value]&&PWU[this.value].intern)||"";el("inmsg").textContent=""};
 el("ins").onclick=function(){var n=el("inn").value,tx=el("int").value;apiA("PUT","/admin/intern",{name:n,text:tx}).then(function(j){if(!j.ok)throw 0;if(!PWU[n])PWU[n]={tage:{},urlaub:[]};PWU[n].intern=tx;el("inmsg").textContent="Gespeichert für "+n+".";pZeig()}).catch(function(){el("inmsg").textContent="Speichern fehlgeschlagen."})};
+document.querySelector(".hd").style.cursor="pointer";document.querySelector(".hd").onclick=function(){var b=document.body.classList;if(b.contains("w")){wClose();if(b.contains("w"))return}if(b.contains("o"))oClose();if(b.contains("p"))pClose();el("nbg").hidden=true;el("fbg").hidden=true;idx=aktuelle();SPRUNG=true;zeige();window.scrollTo(0,0)};
 var PMX="";
 function pMa(){var h="";WN.forEach(function(n){h+='<button type="button" class="chip'+(PMX==n?" konf":"")+'" data-m="'+esc(n)+'">'+(PMX==n?esc(n)+" wirklich entfernen?":(istHM(n)?"🛠️ ":"")+esc(n)+(ST.geb&&ST.geb[n]?" · 🎂 "+esc(ST.geb[n]):"")+(ST.ende&&ST.ende[n]?" · bis "+kurz(ST.ende[n])+ST.ende[n].slice(2,4):"")+" ×")+"</button>"});el("pmal").innerHTML=h}
 function pMaSave(tx,gn,g,en){apiA("PUT","/admin/namen",{namen:WN,hm:HM}).then(function(j){if(!j.ok)throw 0;WN=j.namen;HM=j.hm||[];if(gn){if(g)ST.geb[gn]=g;if(en){if(!ST.ende)ST.ende={};ST.ende[gn]=en}return stSave(tx)}el("pmmsg").textContent=tx;pZeig()}).catch(function(){el("pmmsg").textContent="Speichern fehlgeschlagen. Bitte Seite neu laden."})}
