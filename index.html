@@ -195,7 +195,7 @@ function zeige(){
   var xp=0;(NOT[k.d]||[]).forEach(function(x){if(x.art=="ext")xp+=x.pax||0});if(k.p!=null||xp)h+='<div class="pax'+((k.p||0)+xp>=25?" voll":"")+'">🥐 '+(k.p!=null?(k.d>T?"vsl. ":"")+k.p+(xp?"":" Frühstücke"):"")+(xp?(k.p!=null?" + ":"")+xp+" extern":"")+"</div>";else if(w.some(function(q){return q.p!=null||(NOT[q.d]||[]).some(function(x){return x.art=="ext"})}))h+='<div class="pax">&nbsp;</div>';
   var map={};k.z.forEach(function(z){map[z[0]]=z[1]});h+='<div class="rows">';
   titel.forEach(function(t){var a=art(t),v=map[t]||"";var tl=t.toLowerCase(),cl=tl.indexOf("frühstück ab")==0?" r-f2":tl.indexOf("frühstück")==0?" r-f1":tl.indexOf("erreichbar")==0?" r-er":tl.indexOf("check")==0?" r-ci":"";var zweite=t.toLowerCase().indexOf("frühstück ab")==0;
-   var txt=v?"<b>"+esc(v).replace(/, /g,"<br>")+"</b>":(zweite&&f2N(k)&&!alt?'<b class="offen">noch offen</b>':'<b class="leer">–</b>');
+   var pubT=PUB&&PUB.tage&&PUB.tage[k.d]&&!(ST.planBis&&k.d>ST.planBis);var txt=v?"<b>"+esc(v).replace(/, /g,"<br>")+"</b>":(!alt&&((zweite&&f2N(k))||((cl==" r-f1"||cl==" r-ci")&&pubT))?'<b class="offen">noch offen</b>':'<b class="leer">–</b>');
    h+='<div class="row'+cl+(WER&&hat(v,WER)?" ich":"")+'"><div class="ic" style="background:'+a[1]+'">'+a[0]+'</div><div class="tx"><small>'+esc(a[2]||t)+"</small>"+txt+"</div></div>"});
   h+="</div>";k.z.forEach(function(z){if(z[1]&&z[0].toLowerCase().indexOf("hausmeister")==0)h+='<div class="info">🛠️ Hausmeister: '+esc(z[1])+"</div>"});k.z.forEach(function(z){if(z[1]&&z[0].toLowerCase().indexOf("urlaub")==0)h+='<div class="info">🏖️ Urlaub: '+esc(z[1])+"</div>"});k.i.forEach(function(x){h+='<div class="info">ℹ️ '+esc(x)+"</div>"});h+=tagNotiz(k);
   h+="</div>"});
