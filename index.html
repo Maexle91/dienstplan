@@ -187,7 +187,7 @@ function zeige(){
   var xp=0;(NOT[k.d]||[]).forEach(function(x){if(x.art=="ext")xp+=x.pax||0});if(k.p!=null||xp)h+='<div class="pax'+((k.p||0)+xp>=25?" voll":"")+'">🥐 '+(k.p!=null?(k.d>T?"vsl. ":"")+k.p+(xp?"":" Frühstücke"):"")+(xp?(k.p!=null?" + ":"")+xp+" extern":"")+"</div>";else if(w.some(function(q){return q.p!=null||(NOT[q.d]||[]).some(function(x){return x.art=="ext"})}))h+='<div class="pax">&nbsp;</div>';
   var map={};k.z.forEach(function(z){map[z[0]]=z[1]});h+='<div class="rows">';
   titel.forEach(function(t){var a=art(t),v=map[t]||"";var tl=t.toLowerCase(),cl=tl.indexOf("frühstück ab")==0?" r-f2":tl.indexOf("frühstück")==0?" r-f1":tl.indexOf("erreichbar")==0?" r-er":tl.indexOf("check")==0?" r-ci":"";var zweite=t.toLowerCase().indexOf("frühstück ab")==0;
-   var txt=v?"<b>"+esc(v).replace(/, /g,"<br>")+"</b>":(zweite&&k.p>=25&&!alt?'<b class="offen">noch offen</b>':'<b class="leer">–</b>');
+   var txt=v?"<b>"+esc(v).replace(/, /g,"<br>")+"</b>":(zweite&&(k.p||0)+xp>=25&&!alt?'<b class="offen">noch offen</b>':'<b class="leer">–</b>');
    h+='<div class="row'+cl+(WER&&hat(v,WER)?" ich":"")+'"><div class="ic" style="background:'+a[1]+'">'+a[0]+'</div><div class="tx"><small>'+esc(a[2]||t)+"</small>"+txt+"</div></div>"});
   h+="</div>";k.z.forEach(function(z){if(z[1]&&z[0].toLowerCase().indexOf("hausmeister")==0)h+='<div class="info">🛠️ Hausmeister: '+esc(z[1])+"</div>"});k.z.forEach(function(z){if(z[1]&&z[0].toLowerCase().indexOf("urlaub")==0)h+='<div class="info">🏖️ Urlaub: '+esc(z[1])+"</div>"});k.i.forEach(function(x){h+='<div class="info">ℹ️ '+esc(x)+"</div>"});h+=tagNotiz(k);
   h+="</div>"});
@@ -219,6 +219,7 @@ var API="https://dienstplan-api.round-smoke-0890.workers.dev",TEAM="",WN=[],WU=n
 var SCH=[["f1","1. Frühstück"],["f2","2. Frühstück"],["ci","Check-in"],["er","Erreichbar"]];
 var HM=["Errol","Pavlo","Nolan","Andi"],SCHH=[["hv","Vormittags"],["hn","Nachmittags"]];
 function istHM(n){return HM.indexOf(n)>=0}
+function extP(d){var x=0;(NOT[d]||[]).forEach(function(y){if(y.art=="ext")x+=y.pax||0});return x}
 function kuerz(){var b=ST.planBis;if(!b)return;W=W.filter(function(w){return w[0].d<=b});W.forEach(function(w){w.forEach(function(k){if(k.d>b){k.z=[];k.p=null}})});if(idx>W.length-1)idx=Math.max(0,W.length-1)}
 function weg(n,d){var e=ST.ende&&ST.ende[n];return !!(e&&d>e)}
 function erSetz(d,n){var p=tagPlan(d),l=teile(p.er||""),i=l.indexOf(n);if(i>=0)l.splice(i,1);else l.push(n);p.er=l.join(", ")}
@@ -241,7 +242,7 @@ function urSetz(d,n){var p=tagPlan(d),a=p.ur||[],i=a.indexOf(n);if(i>=0)a.splice
 function stZeig(){var h="";(ST.dauer||[]).forEach(function(x,i){h+='<button type="button" class="chip" data-i="'+i+'">ℹ️ '+WT[x.wt]+": "+esc(x.text)+" ×</button>"});el("stl").innerHTML=h||'<span class="range">Noch keine Dauer-Infos.</span>';h="";(ST.muell||[]).slice().sort(function(a,b){return a.d<b.d?-1:1}).forEach(function(x){if(x.d<T)return;h+='<button type="button" class="chip" data-d="'+x.d+'" data-t="'+esc(x.text)+'">🗑️ '+kurz(x.d)+" "+esc(x.text)+" ×</button>"});el("mul").innerHTML=h||'<span class="range">Keine kommenden Müll-Termine.</span>';if(document.activeElement!=el("pbis"))el("pbis").value=ST.planBis||"";var z=zeiten();["f1","f2","ci","er","gast"].forEach(function(k){if(document.activeElement!=el("z"+k))el("z"+k).value=z[k]||""})}
 function stSave(tx){return apiA("PUT","/admin/stamm",ST).then(function(j){if(!j.ok)throw 0;ST=j.stamm;el("pmmsg").textContent=tx;el("stmsg").textContent=tx;pZeig();zeige()}).catch(function(){el("pmmsg").textContent="Speichern fehlgeschlagen.";el("stmsg").textContent="Speichern fehlgeschlagen."})}
 var PUB=null,OFFEN=/offen/.test(location.hash),OER=/erreichbar/.test(location.hash),OMODE=false,OTIT={f1:"1. Frühstück",f2:"2. Frühstück",ci:"Check-in",er:"Erreichbar"},OX="",PLTS="";
-function offene(von,bis,er){var l=[];if(!PUB||!PUB.tage)return l;Object.keys(PUB.tage).sort().forEach(function(d){if(d<T||(von&&d<von)||(bis&&d>bis)||(ST.planBis&&d>ST.planBis))return;var p=PUB.tage[d],k=tagIn(d),dt=new Date(d+"T12:00:00"),we=dt.getDay()==0||dt.getDay()==6;["f1","f2","ci","er"].forEach(function(s){if(p[s])return;if((s=="er")!=!!er)return;if(s=="f2"&&!we&&!(k&&k.p>=25))return;l.push({d:d,s:s})})});return l}
+function offene(von,bis,er){var l=[];if(!PUB||!PUB.tage)return l;Object.keys(PUB.tage).sort().forEach(function(d){if(d<T||(von&&d<von)||(bis&&d>bis)||(ST.planBis&&d>ST.planBis))return;var p=PUB.tage[d],k=tagIn(d),dt=new Date(d+"T12:00:00"),we=dt.getDay()==0||dt.getDay()==6;["f1","f2","ci","er"].forEach(function(s){if(p[s])return;if((s=="er")!=!!er)return;if(s=="f2"&&!we&&!(k&&(k.p||0)+extP(d)>=25))return;l.push({d:d,s:s})})});return l}
 function selbst(d,s,n){return !!(PVER&&PVER.selbst&&PVER.selbst.some(function(x){return x.d==d&&x.s==s&&x.n==n}))}
 function oKnopf(){var n=offene().length;el("obtn").hidden=!n;el("obtn").textContent="📋 Offene Schichten ("+n+")"}
 function oName(){var v=el("oname").value.trim().toLowerCase(),n="";WN.forEach(function(x){if(x.toLowerCase()==v&&!istHM(x)&&!weg(x,T))n=x});return n}
