@@ -66,7 +66,7 @@ body.p .nav,body.p .me,body.p #liste,body.p #grid,body.p .unten,body.p .wisch{di
 #pgrid{padding:0;max-width:none;margin:0}
 .ps{border-top:1px solid var(--line);padding:8px 0}
 .ps small{display:block;color:var(--mut);font-size:11px;margin-bottom:5px}
-.ps .chip{padding:7px 11px}
+.ps .chip{padding:4px 9px;font-size:12px;opacity:.8}.ps .chip.on{padding:6px 11px;font-size:13px;opacity:1}.ps .pand{font-size:11px;padding:3px 6px;height:auto;min-height:0;opacity:.7;max-width:100%}.ps.leer small{display:none}.ps.leer{border-top:0;padding:2px 0}.pz .pill{font-size:12px}
 .chip.konf{border-style:dashed;border-color:var(--warn)}
 .chip.on.konf{background:var(--warn);border-color:var(--warn)}
 .pand{height:34px;border-radius:99px;border:1px dashed var(--line);background:transparent;color:var(--mut);font-size:12px;padding:0 8px;max-width:100%;font-family:inherit}
@@ -223,6 +223,8 @@ function istHM(n){return HM.indexOf(n)>=0}
 function extP(d){var x=0;(NOT[d]||[]).forEach(function(y){if(y.art=="ext")x+=y.pax||0});return x}
 function kuerz(){var b=ST.planBis;if(!b)return;W=W.filter(function(w){return w[0].d<=b});W.forEach(function(w){w.forEach(function(k){if(k.d>b){k.z=[];k.p=null}})});if(idx>W.length-1)idx=Math.max(0,W.length-1)}
 function istTZ(n){return (ST.tz||[]).indexOf(n)>=0?1:0}
+function hTag(n,d){var p=PL.tage[d]||{},h=0;if(p.f1==n)h+=4;if(p.f2==n)h+=2;if(p.ci==n)h+=6;return h}
+function hTxt(n,tage){var hw=0,hm=0,mon=tage[3].slice(0,7);tage.forEach(function(d){hw+=hTag(n,d)});Object.keys(PL.tage).forEach(function(d){if(d.slice(0,7)==mon)hm+=hTag(n,d)});var so=(ST.soll||{})[n];if(!hw&&!hm&&!so)return"";return" · "+hw+" h · "+MON[parseInt(mon.slice(5),10)-1].slice(0,3)+" "+hm+(so?"/"+so:"")+" h"}
 function nur2(n){return (ST.nur2||[]).indexOf(n)>=0}
 function wSch(){return istHM(WNAME)?SCHH:nur2(WNAME)?SCH.filter(function(x){return x[0]=="f2"}):SCH}
 function weg(n,d){var e=ST.ende&&ST.ende[n];return !!(e&&d>e)}
@@ -320,22 +322,22 @@ function pZeig(){var tage=[],i;for(i=0;i<7;i++){var x=new Date(PW);x.setDate(PW.
    h+='<div class="ps"><small>'+s[1]+'</small><div class="wch">';
    var zl=s[0]=="er"?teile(zu):(zu?[zu]:[]);var alle=bew.slice();zl.forEach(function(q){if(alle.indexOf(q)<0)alle.push(q)});
    alle.forEach(function(n){var konf=istFrei(n,d)||imUrlaub(n,d);h+='<button type="button" class="chip'+(zl.indexOf(n)>=0?" on":"")+(konf?" konf":"")+'" data-d="'+d+'" data-s="'+s[0]+'" data-n="'+esc(n)+'">'+esc(n)+(bew.indexOf(n)<0?" *":"")+(selbst(d,s[0],n)?" ✋":"")+"</button>"});
-   h+='<select class="pand" data-d="'+d+'" data-s="'+s[0]+'"><option value="">'+(bew.length?"+ andere":"keine Bewerbung – wählen")+"</option>";
+   h+='<select class="pand" data-d="'+d+'" data-s="'+s[0]+'"><option value="">'+(alle.length?"+ andere":"wählen …")+"</option>";
    WN.forEach(function(n){if(alle.indexOf(n)<0&&!istHM(n)&&!weg(n,d)&&!(nur2(n)&&s[0]!="f2"))h+='<option value="'+esc(n)+'">'+esc(n)+(imUrlaub(n,d)?" (Urlaub)":istFrei(n,d)?" (frei gewünscht)":"")+"</option>"});
    h+="</select></div></div>"});
   var hb=HM.filter(function(n){var w=PWU[n];return w&&w.tage&&w.tage[d]&&(w.tage[d].s||[]).length&&!w.tage[d].frei&&!weg(n,d)}),hz=p.hm||[],ha=hb.slice();hz.forEach(function(x){if(ha.indexOf(x.n)<0)ha.push(x.n)});
-  h+='<div class="ps"><small>Hausmeister</small><div class="wch">';
+  h+='<div class="ps'+(ha.length?"":" leer")+'"><small>Hausmeister</small><div class="wch">';
   ha.forEach(function(n){var on=hz.some(function(x){return x.n==n}),tx=hmText(PWU[n]&&PWU[n].tage?PWU[n].tage[d]:null),konf=istFrei(n,d)||imUrlaub(n,d);h+='<button type="button" class="chip'+(on?" on":"")+(konf?" konf":"")+'" data-d="'+d+'" data-h="'+esc(n)+'">'+esc(n+(tx?" · "+tx:""))+"</button>"});
-  h+='<select class="pand" data-d="'+d+'" data-h="1"><option value="">'+(ha.length?"+ weiterer":"niemand eingetragen – wählen")+"</option>";HM.forEach(function(n){if(ha.indexOf(n)<0)h+='<option value="'+esc(n)+'">'+esc(n)+"</option>"});h+="</select></div></div>";
+  h+='<select class="pand" data-d="'+d+'" data-h="1"><option value="">'+(ha.length?"+ weiterer":"+ Hausmeister")+"</option>";HM.forEach(function(n){if(ha.indexOf(n)<0)h+='<option value="'+esc(n)+'">'+esc(n)+"</option>"});h+="</select></div></div>";
   var ub=WN.filter(function(n){return imUrlaub(n,d)}),uz=p.ur||[],ua=ub.slice();uz.forEach(function(n){if(ua.indexOf(n)<0)ua.push(n)});
-  h+='<div class="ps"><small>Urlaub</small><div class="wch">';ua.forEach(function(n){h+='<button type="button" class="chip'+(uz.indexOf(n)>=0?" on":"")+'" data-d="'+d+'" data-u="'+esc(n)+'">'+esc(n)+(ub.indexOf(n)<0?" *":"")+"</button>"});
-  h+='<select class="pand" data-d="'+d+'" data-u="1"><option value="">'+(ua.length?"+ weiterer":"kein Urlaubswunsch – wählen")+"</option>";WN.forEach(function(n){if(ua.indexOf(n)<0)h+='<option value="'+esc(n)+'">'+esc(n)+"</option>"});h+="</select></div></div>";
+  h+='<div class="ps'+(ua.length?"":" leer")+'"><small>Urlaub</small><div class="wch">';ua.forEach(function(n){h+='<button type="button" class="chip'+(uz.indexOf(n)>=0?" on":"")+'" data-d="'+d+'" data-u="'+esc(n)+'">'+esc(n)+(ub.indexOf(n)<0?" *":"")+"</button>"});
+  h+='<select class="pand" data-d="'+d+'" data-u="1"><option value="">'+(ua.length?"+ weiterer":"+ Urlaub")+"</option>";WN.forEach(function(n){if(ua.indexOf(n)<0)h+='<option value="'+esc(n)+'">'+esc(n)+"</option>"});h+="</select></div></div>";
   var fr=WN.filter(function(n){return istFrei(n,d)}),ur=WN.filter(function(n){return imUrlaub(n,d)});
   if(fr.length||ur.length)h+='<div class="pfrei">'+(fr.length?"frei gewünscht: "+esc(fr.join(", ")):"")+(fr.length&&ur.length?"<br>":"")+(ur.length?"Urlaubswunsch: "+esc(ur.join(", ")):"")+"</div>";
   h+="</div>"});
  pMa();stZeig();inZeig();el("pgrid").innerHTML=h;el("pundo").hidden=!(PUNDO&&PUNDO.w==tage[0]);
  var z="";WN.forEach(function(n){var g=0;tage.forEach(function(d){var p=PL.tage[d]||{};if(p.f1==n||p.f2==n||p.ci==n||(p.hm||[]).some(function(x){return x.n==n}))g++});var w=PWU[n],wu=w&&w.proWoche!=null?w.proWoche:null;if(!g&&wu==null&&!w)return;
-  z+='<span class="pill'+(wu!=null&&g==wu?" ok":wu!=null&&g>wu?" viel":"")+'"><b>'+esc(n)+"</b> "+g+(wu!=null?" von "+wu:"")+(w&&(w.notiz||w.intern)?" 💬":"")+"</span>"});
+  z+='<span class="pill'+(wu!=null&&g==wu?" ok":wu!=null&&g>wu?" viel":"")+'"><b>'+esc(n)+"</b> "+g+(wu!=null?" von "+wu:"")+hTxt(n,tage)+(w&&(w.notiz||w.intern)?" 💬":"")+"</span>"});
  el("pzahl").innerHTML=z||'<span class="range">Für diese Woche gibt es noch keine Bewerbungen.</span>';
  var nz=[];WN.forEach(function(n){var w=PWU[n];if(!w||(!w.notiz&&!w.intern))return;nz.push('<div class="wd"><div class="wdt"><b>'+esc(n)+"</b>"+(w.proWoche!=null?" · "+w.proWoche+"x pro Woche":"")+(istTZ(n)?" · Teilzeit":"")+(nur2(n)?" · nur 2. Frühstück":"")+"</div>"+(w.notiz?'<div class="range">💬 '+esc(w.notiz)+"</div>":"")+(w.intern?'<div class="range">🔒 '+esc(w.intern)+"</div>":"")+"</div>")});el("minfo").innerHTML=nz.join("")||'<span class="range">Keine Anmerkungen oder internen Notizen.</span>';el("minfoz").textContent=nz.length}
 function pAend(){el("psave").textContent="Speichert …";clearTimeout(PTIMER);PTIMER=setTimeout(function(){apiA("PUT","/admin/plan",{tage:PL.tage}).then(function(j){el("psave").textContent=j.ok?"Entwurf gespeichert ✓":"Speichern fehlgeschlagen"}).catch(function(){el("psave").textContent="Speichern fehlgeschlagen"})},700)}
