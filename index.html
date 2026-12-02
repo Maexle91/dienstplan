@@ -148,7 +148,7 @@ footer{font-size:11px;padding-bottom:env(safe-area-inset-bottom)}
 <details class="pma"><summary>Mitarbeiter verwalten</summary><div class="range" style="margin-bottom:8px">Antippen, um jemanden zu entfernen. Neue Namen können sich sofort eintragen.</div><div id="pmal" class="wch"></div><div class="plbox" style="max-width:460px"><input id="pmn" class="win" placeholder="Vorname" maxlength="30" autocomplete="off"><select id="pmr" class="win"><option value="">Team</option><option value="hm">Hausmeister</option></select><button id="pmadd" class="chip" type="button">Hinzufügen</button></div><div class="range" id="pmmsg" style="margin-top:6px"></div></details>
 <div class="wbar pbar"><button id="pzu" type="button">Zurück</button><button id="psave" type="button" disabled>Entwurf gespeichert ✓</button><button id="ppub" type="button">Veröffentlichen</button></div>
 </div>
-<footer><div id="fuss"></div><div style="margin-top:8px">© <span id="jahr"></span> Max Haufe · Bikehotel Freiburg · <a href="#" id="plog" style="color:inherit;text-decoration:none;opacity:.55">Planung</a></div><div class="plbox" id="plbox" hidden><input id="plpw" type="password" class="win" autocomplete="current-password" placeholder="Passwort"><button id="plgo" class="chip" type="button">Anmelden</button></div><div class="range" id="plmsg" style="margin-top:6px"></div></footer>
+<footer><div id="fuss"></div><div style="margin-top:8px">© <span id="jahr"></span> Max Haufe · Bikehotel Freiburg · <a href="#" id="plog" style="color:inherit;text-decoration:none;opacity:.55">Planung</a></div><div class="plbox" id="plbox" hidden><input id="plpw" type="password" class="win" autocomplete="off" placeholder="Passwort"><button id="plgo" class="chip" type="button">Anmelden</button></div><div class="range" id="plmsg" style="margin-top:6px"></div></footer>
 <script>
 var W=[],STAND="";
 var WT=["So","Mo","Di","Mi","Do","Fr","Sa"];
@@ -264,8 +264,9 @@ function imUrlaub(n,d){var w=PWU[n];return !!(w&&(w.urlaub||[]).some(function(u)
 function istFrei(n,d){var w=PWU[n];return !!(w&&w.tage&&w.tage[d]&&w.tage[d].frei)}
 function pOpen(){document.body.classList.add("p");el("planer").hidden=false;window.scrollTo(0,0);el("pinfo").textContent="Lade Bewerbungen …";
  var a=WN.length?Promise.resolve():api("GET","/namen").then(function(j){WN=j.namen||[];if(j.hm)HM=j.hm});
- Promise.all([a,apiA("GET","/admin/wuensche"),apiA("GET","/admin/plan")]).then(function(r){if(!r[1].ok){ADM="";try{localStorage.removeItem("dp_admin")}catch(e){}pClose();el("plbox").hidden=false;el("plmsg").textContent="Bitte neu anmelden.";return}PWU=r[1].wuensche||{};PL=r[2].entwurf||{tage:{}};if(!PL.tage)PL.tage={};PVER=r[2].veroeffentlicht;if(!PW)PW=montag(jetzt);hmFrisch();pZeig()}).catch(function(){el("pinfo").textContent="Die Planung konnte nicht geladen werden."})}
-function pClose(){document.body.classList.remove("p");el("planer").hidden=true;window.scrollTo(0,0)}
+ Promise.all([a,apiA("GET","/admin/wuensche"),apiA("GET","/admin/plan")]).then(function(r){if(!r[1].ok){ADM="";try{localStorage.removeItem("dp_admin")}catch(e){}pClose();el("plbox").hidden=false;el("plmsg").textContent="Bitte neu anmelden.";return}PWU=r[1].wuensche||{};PL=r[2].entwurf||{tage:{}};if(!PL.tage)PL.tage={};PVER=r[2].veroeffentlicht;PLOK=true;if(!PW)PW=montag(jetzt);hmFrisch();pZeig()}).catch(function(){el("pinfo").textContent="Die Planung konnte nicht geladen werden."})}
+var PLOK=false;
+function pClose(){if(ADM){var tk=ADM,hd={"Content-Type":"application/json","X-Admin":tk},ok=PLOK;ADM="";clearTimeout(PTIMER);(ok?fetch(API+"/admin/plan",{method:"PUT",headers:hd,body:JSON.stringify({tage:PL.tage}),keepalive:true}).catch(function(){}):Promise.resolve()).then(function(){return fetch(API+"/admin/abmelden",{method:"POST",headers:hd,keepalive:true})}).catch(function(){})}PLOK=false;document.body.classList.remove("p");el("planer").hidden=true;window.scrollTo(0,0)}
 function pZeig(){var tage=[],i;for(i=0;i<7;i++){var x=new Date(PW);x.setDate(PW.getDate()+i);tage.push(isoD(x))}
  el("pkw").textContent="Planung KW "+kwNr(tage[0]);el("prange").textContent=kurz(tage[0])+" – "+kurz(tage[6])+tage[6].slice(0,4);
  el("pinfo").textContent="Tippe eine Bewerbung an, um die Schicht zu vergeben. Gestrichelt rot = an dem Tag frei gewünscht oder im Urlaub."+(PVER&&PVER.veroeffentlicht?" Zuletzt veröffentlicht: "+new Date(PVER.veroeffentlicht).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})+" Uhr.":" Noch nichts veröffentlicht.");
@@ -320,8 +321,8 @@ function pMaSave(tx){apiA("PUT","/admin/namen",{namen:WN,hm:HM}).then(function(j
 el("pmal").onclick=function(e){var b=e.target.closest?e.target.closest(".chip"):null;if(!b)return;var n=b.getAttribute("data-m");if(PMX!=n){PMX=n;pMa();return}PMX="";WN=WN.filter(function(x){return x!=n});HM=HM.filter(function(x){return x!=n});pMaSave(n+" wurde entfernt.")};
 el("pmadd").onclick=function(){var n=el("pmn").value.trim();if(!n)return;if(WN.some(function(x){return x.toLowerCase()==n.toLowerCase()})){el("pmmsg").textContent=n+" gibt es schon.";return}WN=WN.concat([n]).sort(function(a,b){return a.localeCompare(b,"de")});if(el("pmr").value=="hm")HM=HM.concat([n]);el("pmn").value="";pMaSave(n+" wurde hinzugefügt.")};
 el("pbtn").onclick=pOpen;
-el("pout").onclick=function(){ADM="";try{localStorage.removeItem("dp_admin")}catch(e){}pClose()};
-function plogin(){var p=el("plpw").value;if(!p)return;el("plmsg").textContent="Prüfe …";api("POST","/login",{pw:p}).then(function(j){if(j.ok){ADM=j.token;try{localStorage.setItem("dp_admin",ADM)}catch(e){}el("plpw").value="";el("plbox").hidden=true;el("plmsg").textContent="";pOpen()}else{el("plmsg").textContent=j.fehler=="gesperrt"?"Zu viele Fehlversuche. Bitte in "+j.minuten+" Minuten erneut versuchen.":j.gesperrt?"Falsches Passwort. Die Anmeldung ist jetzt für eine Stunde gesperrt.":"Falsches Passwort."}}).catch(function(){el("plmsg").textContent="Anmeldung gerade nicht möglich."})}
+el("pout").onclick=pClose;
+function plogin(){var p=el("plpw").value;if(!p)return;el("plmsg").textContent="Prüfe …";api("POST","/login",{pw:p}).then(function(j){if(j.ok){ADM=j.token;el("plpw").value="";el("plbox").hidden=true;el("plmsg").textContent="";pOpen()}else{el("plmsg").textContent=j.fehler=="gesperrt"?"Zu viele Fehlversuche. Bitte in "+j.minuten+" Minuten erneut versuchen.":j.gesperrt?"Falsches Passwort. Die Anmeldung ist jetzt für eine Stunde gesperrt.":"Falsches Passwort."}}).catch(function(){el("plmsg").textContent="Anmeldung gerade nicht möglich."})}
 el("plog").onclick=function(e){e.preventDefault();if(ADM){pOpen();return}el("plbox").hidden=!el("plbox").hidden;if(!el("plbox").hidden)el("plpw").focus()};
 el("pzu").onclick=pClose;el("plgo").onclick=plogin;el("plpw").onkeydown=function(e){if(e.key=="Enter")plogin()};
 el("pp").onclick=function(){PW.setDate(PW.getDate()-7);pZeig()};el("pn").onclick=function(){PW.setDate(PW.getDate()+7);pZeig()};
@@ -334,7 +335,7 @@ function meld(t){document.getElementById("grid").innerHTML='<div class="day" sty
 if(location.protocol=="http:"){location.replace("https://"+location.host+location.pathname+location.hash)}
 (function(){var m=/[#&]k=([A-Za-z0-9_-]+)/.exec(location.hash),k=m?m[1]:null;try{if(k)localStorage.setItem("dp_k",k);else k=localStorage.getItem("dp_k")}catch(e){}
 if(k)hx(k).then(function(h){TEAM=h});
-(function(){var a=/[#&]admin=([a-f0-9]{64})/.exec(location.hash);try{if(a)localStorage.setItem("dp_admin",a[1]);ADM=localStorage.getItem("dp_admin")||""}catch(e){ADM=a?a[1]:""}})();
+(function(){try{localStorage.removeItem("dp_admin")}catch(e){}})();
 if(k&&location.hash)try{history.replaceState(null,"",location.pathname)}catch(e){}
 if(!k){meld("Weiter zur Anmeldung …");location.replace("https://bikehotel-freiburg.de/dienstplan/");return}
 meld("Dienstplan wird geladen …");
