@@ -73,7 +73,7 @@ body.p .nav,body.p .me,body.p #liste,body.p #grid,body.p .unten,body.p .wisch{di
 .pfrei{font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:7px}
 .pinfo{font-size:13px;color:var(--mut);margin:0 0 10px}
 .pbar{max-width:1232px}
-.plbox{display:flex;gap:6px;max-width:320px;margin-top:10px}.plbox[hidden]{display:none}.chip[hidden]{display:none}.wzeit{margin-top:8px;max-width:280px}.wzeit[hidden]{display:none}
+.plbox{display:flex;gap:6px;max-width:320px;margin-top:10px}.plbox[hidden]{display:none}.chip[hidden]{display:none}.wzeit{margin-top:8px;max-width:280px}.wzeit[hidden]{display:none}.pma{margin:16px 0}.pma summary{cursor:pointer;color:var(--mut);font-size:13px;margin-bottom:8px}
 .pbar #ppub{background:var(--acc);border-color:var(--acc);color:#fff}
 @media(max-width:980px){#planer{max-width:560px}}
 body.w .nav,body.w .me,body.w #liste,body.w #grid,body.w .unten,body.w .wisch{display:none!important}
@@ -145,6 +145,7 @@ footer{font-size:11px;padding-bottom:env(safe-area-inset-bottom)}
 <div class="pz" id="pzahl"></div>
 <p style="margin:0 0 10px;display:flex;gap:6px;flex-wrap:wrap"><button id="pvor" class="chip" type="button">✨ Vorschlag für diese Woche</button><button id="pundo" class="chip" type="button" hidden>↩ Vorschlag zurücknehmen</button><button id="pout" class="chip" type="button" style="margin-left:auto">Abmelden</button></p>
 <div class="grid" id="pgrid"></div>
+<details class="pma"><summary>Mitarbeiter verwalten</summary><div class="range" style="margin-bottom:8px">Antippen, um jemanden zu entfernen. Neue Namen können sich sofort eintragen.</div><div id="pmal" class="wch"></div><div class="plbox" style="max-width:460px"><input id="pmn" class="win" placeholder="Vorname" maxlength="30" autocomplete="off"><select id="pmr" class="win"><option value="">Team</option><option value="hm">Hausmeister</option></select><button id="pmadd" class="chip" type="button">Hinzufügen</button></div><div class="range" id="pmmsg" style="margin-top:6px"></div></details>
 <div class="wbar pbar"><button id="pzu" type="button">Zurück</button><button id="psave" type="button" disabled>Entwurf gespeichert ✓</button><button id="ppub" type="button">Veröffentlichen</button></div>
 </div>
 <footer><div id="fuss"></div><div style="margin-top:8px">© <span id="jahr"></span> Max Haufe · Bikehotel Freiburg · <a href="#" id="plog" style="color:inherit;text-decoration:none;opacity:.55">Planung</a></div><div class="plbox" id="plbox" hidden><input id="plpw" type="password" class="win" autocomplete="current-password" placeholder="Passwort"><button id="plgo" class="chip" type="button">Anmelden</button></div><div class="range" id="plmsg" style="margin-top:6px"></div></footer>
@@ -220,7 +221,7 @@ function hx(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)
 function api(m,p,body){return fetch(API+p,{method:m,headers:{"Content-Type":"application/json","X-Team":TEAM},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json()})}
 function el(i){return document.getElementById(i)}
 function isoD(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
-function wOpen(){document.body.classList.add("w");el("wunsch").hidden=false;window.scrollTo(0,0);var go=function(){var i=el("wname");if(WER&&!i.value){i.value=WER}wName()};if(WN.length)go();else api("GET","/namen").then(function(j){WN=j.namen||[];go()}).catch(function(){el("whint").textContent="Die Wünsche sind gerade nicht erreichbar. Bitte später noch einmal versuchen."})}
+function wOpen(){document.body.classList.add("w");el("wunsch").hidden=false;window.scrollTo(0,0);var go=function(){var i=el("wname");if(WER&&!i.value){i.value=WER}wName()};if(WN.length)go();else api("GET","/namen").then(function(j){WN=j.namen||[];if(j.hm)HM=j.hm;go()}).catch(function(){el("whint").textContent="Die Wünsche sind gerade nicht erreichbar. Bitte später noch einmal versuchen."})}
 function wClose(){if(WDIRTY&&!confirm("Du hast ungespeicherte Änderungen. Trotzdem zurück?"))return;WDIRTY=false;document.body.classList.remove("w");el("wunsch").hidden=true;window.scrollTo(0,0)}
 function wName(){var v=el("wname").value.trim().toLowerCase(),n=null;WN.forEach(function(x){if(x.toLowerCase()==v)n=x});if(!n){el("wform").hidden=true;el("wsp").hidden=true;WNAME="";el("whint").textContent=v?"Bitte deinen Vornamen vollständig eintippen.":"";return}
  if(n==WNAME)return;WNAME=n;el("whint").textContent="Hallo "+n+"! Deine Wünsche werden geladen …";
@@ -262,7 +263,7 @@ function tagPlan(d){if(!PL.tage[d])PL.tage[d]=ausExcel(d);return PL.tage[d]}
 function imUrlaub(n,d){var w=PWU[n];return !!(w&&(w.urlaub||[]).some(function(u){return u.von<=d&&d<=u.bis}))}
 function istFrei(n,d){var w=PWU[n];return !!(w&&w.tage&&w.tage[d]&&w.tage[d].frei)}
 function pOpen(){document.body.classList.add("p");el("planer").hidden=false;window.scrollTo(0,0);el("pinfo").textContent="Lade Bewerbungen …";
- var a=WN.length?Promise.resolve():api("GET","/namen").then(function(j){WN=j.namen||[]});
+ var a=WN.length?Promise.resolve():api("GET","/namen").then(function(j){WN=j.namen||[];if(j.hm)HM=j.hm});
  Promise.all([a,apiA("GET","/admin/wuensche"),apiA("GET","/admin/plan")]).then(function(r){if(!r[1].ok){ADM="";try{localStorage.removeItem("dp_admin")}catch(e){}pClose();el("plbox").hidden=false;el("plmsg").textContent="Bitte neu anmelden.";return}PWU=r[1].wuensche||{};PL=r[2].entwurf||{tage:{}};if(!PL.tage)PL.tage={};PVER=r[2].veroeffentlicht;if(!PW)PW=montag(jetzt);hmFrisch();pZeig()}).catch(function(){el("pinfo").textContent="Die Planung konnte nicht geladen werden."})}
 function pClose(){document.body.classList.remove("p");el("planer").hidden=true;window.scrollTo(0,0)}
 function pZeig(){var tage=[],i;for(i=0;i<7;i++){var x=new Date(PW);x.setDate(PW.getDate()+i);tage.push(isoD(x))}
@@ -283,7 +284,7 @@ function pZeig(){var tage=[],i;for(i=0;i<7;i++){var x=new Date(PW);x.setDate(PW.
   var fr=WN.filter(function(n){return istFrei(n,d)}),ur=WN.filter(function(n){return imUrlaub(n,d)});
   if(fr.length||ur.length)h+='<div class="pfrei">'+(fr.length?"frei gewünscht: "+esc(fr.join(", ")):"")+(fr.length&&ur.length?"<br>":"")+(ur.length?"Urlaubswunsch: "+esc(ur.join(", ")):"")+"</div>";
   h+="</div>"});
- el("pgrid").innerHTML=h;el("pundo").hidden=!(PUNDO&&PUNDO.w==tage[0]);
+ pMa();el("pgrid").innerHTML=h;el("pundo").hidden=!(PUNDO&&PUNDO.w==tage[0]);
  var z="";WN.forEach(function(n){var g=0;tage.forEach(function(d){var p=PL.tage[d]||{};if(p.f1==n||p.f2==n||p.ci==n||(p.hm||[]).some(function(x){return x.n==n}))g++});var w=PWU[n],wu=w&&w.proWoche!=null?w.proWoche:null;if(!g&&wu==null&&!w)return;
   z+='<span class="pill'+(wu!=null&&g==wu?" ok":wu!=null&&g>wu?" viel":"")+'"><b>'+esc(n)+"</b> "+g+(wu!=null?" von "+wu:"")+(w&&w.notiz?" 💬":"")+"</span>"});
  el("pzahl").innerHTML=z||'<span class="range">Für diese Woche gibt es noch keine Bewerbungen.</span>';
@@ -313,6 +314,11 @@ function pVorschlag(){var tage=pWoche(),alt={},sl=[],n=0;
  el("pinfo").textContent=n?"Vorschlag: "+n+" Schichten vergeben"+(offen?", "+offen+" noch offen (keine passende Bewerbung)":"")+". Du kannst jede Schicht antippen und ändern.":"Kein Vorschlag möglich: "+(offen?"für die freien Schichten gibt es keine passende Bewerbung.":"alle Schichten sind bereits vergeben.")}
 el("pvor").onclick=pVorschlag;
 el("pundo").onclick=function(){if(!PUNDO)return;Object.keys(PUNDO.tage).forEach(function(d){PL.tage[d]=PUNDO.tage[d]});PUNDO=null;pAend();pZeig()};
+var PMX="";
+function pMa(){var h="";WN.forEach(function(n){h+='<button type="button" class="chip'+(PMX==n?" konf":"")+'" data-m="'+esc(n)+'">'+(PMX==n?esc(n)+" wirklich entfernen?":(istHM(n)?"🛠️ ":"")+esc(n)+" ×")+"</button>"});el("pmal").innerHTML=h}
+function pMaSave(tx){apiA("PUT","/admin/namen",{namen:WN,hm:HM}).then(function(j){if(!j.ok)throw 0;WN=j.namen;HM=j.hm||[];el("pmmsg").textContent=tx;pZeig()}).catch(function(){el("pmmsg").textContent="Speichern fehlgeschlagen. Bitte Seite neu laden."})}
+el("pmal").onclick=function(e){var b=e.target.closest?e.target.closest(".chip"):null;if(!b)return;var n=b.getAttribute("data-m");if(PMX!=n){PMX=n;pMa();return}PMX="";WN=WN.filter(function(x){return x!=n});HM=HM.filter(function(x){return x!=n});pMaSave(n+" wurde entfernt.")};
+el("pmadd").onclick=function(){var n=el("pmn").value.trim();if(!n)return;if(WN.some(function(x){return x.toLowerCase()==n.toLowerCase()})){el("pmmsg").textContent=n+" gibt es schon.";return}WN=WN.concat([n]).sort(function(a,b){return a.localeCompare(b,"de")});if(el("pmr").value=="hm")HM=HM.concat([n]);el("pmn").value="";pMaSave(n+" wurde hinzugefügt.")};
 el("pbtn").onclick=pOpen;
 el("pout").onclick=function(){ADM="";try{localStorage.removeItem("dp_admin")}catch(e){}pClose()};
 function plogin(){var p=el("plpw").value;if(!p)return;el("plmsg").textContent="Prüfe …";api("POST","/login",{pw:p}).then(function(j){if(j.ok){ADM=j.token;try{localStorage.setItem("dp_admin",ADM)}catch(e){}el("plpw").value="";el("plbox").hidden=true;el("plmsg").textContent="";pOpen()}else{el("plmsg").textContent=j.fehler=="gesperrt"?"Zu viele Fehlversuche. Bitte in "+j.minuten+" Minuten erneut versuchen.":j.gesperrt?"Falsches Passwort. Die Anmeldung ist jetzt für eine Stunde gesperrt.":"Falsches Passwort."}}).catch(function(){el("plmsg").textContent="Anmeldung gerade nicht möglich."})}
