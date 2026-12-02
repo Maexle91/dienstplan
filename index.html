@@ -8,7 +8,7 @@
 body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--brand);color:#fff;padding:18px 20px}
 header div{max-width:1200px;margin:0 auto}
-header h1{margin:0;font-size:19px;letter-spacing:.16em;font-weight:700}
+.hd{display:flex;align-items:center;gap:16px}.logo{height:46px;width:auto;filter:brightness(0) invert(1)}header h1{margin:0;font-size:19px;letter-spacing:.16em;font-weight:700}
 header p{margin:3px 0 0;font-size:11px;opacity:.75;letter-spacing:.28em}
 .nav{display:flex;align-items:center;gap:8px;max-width:1232px;margin:18px auto 4px;padding:0 16px}
 .nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;height:44px;min-width:44px;font-size:20px;cursor:pointer}
@@ -18,7 +18,7 @@ header p{margin:3px 0 0;font-size:11px;opacity:.75;letter-spacing:.28em}
 .kw{font-size:21px;font-weight:700}
 .range{font-size:13px;color:var(--mut)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;max-width:1232px;margin:12px auto;padding:0 16px}
-.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column}
 .day.heute{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .day.alt{opacity:.55}
 .dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
@@ -104,7 +104,7 @@ textarea.win{height:auto;padding:10px 12px}
 .rows{display:block}
 @media(max-width:980px){
 .grid{grid-template-columns:1fr;max-width:560px;gap:8px;margin-top:8px}
-header{padding:12px 16px}header h1{font-size:16px}header p{font-size:10px}
+header{padding:10px 16px}.logo{height:38px}.hd{gap:12px}header h1{font-size:16px}header p{font-size:10px}
 .nav{max-width:none;position:sticky;top:0;z-index:5;margin:0;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
 .nav button{height:46px;min-width:46px;font-size:22px}
 .kw{font-size:18px}.range{font-size:12px}
@@ -122,7 +122,7 @@ footer{font-size:11px;padding-bottom:env(safe-area-inset-bottom)}
 }
 @media(min-width:981px){.wisch{display:none}}
 </style></head><body>
-<header><div><h1>BIKEHOTEL</h1><p>FREIBURG · DIENSTPLAN</p></div></header>
+<header><div class="hd"><img src="https://bikehotel-freiburg.de/wp-content/uploads/sites/8/2022/05/Bikehotel-Freiburg-Merzhausen-Schwarzwald-Logo.png" alt="Bikehotel Freiburg" class="logo" onerror="this.style.display='none'"><span style="display:block"><h1>DIENSTPLAN</h1><p>BIKEHOTEL FREIBURG</p></span></div></header>
 <div class="nav"><button id="prev" aria-label="Vorige Woche">&#8249;</button><div class="title"><div class="kw" id="kw"></div><div class="range" id="range"></div></div><button class="heutebtn" id="heute">Heute</button><button id="next" aria-label="Nächste Woche">&#8250;</button></div>
 <div class="me"><label for="wer">Meine Schichten:</label><select id="wer"><option value="">Alle anzeigen</option></select><button id="wbtn" class="wopen" type="button">✍️ Wunschschichten</button><button id="obtn" class="wopen" type="button" hidden style="margin-left:0;background:var(--brand)">📋 Offene Schichten</button><button id="pbtn" class="wopen" type="button" hidden style="margin-left:0;background:var(--brand)">🗂️ Planung</button></div>
 <div id="liste"></div>
@@ -224,7 +224,7 @@ function tagNotiz(k){var d=k.d,dt=new Date(d+"T12:00:00"),h="";
  (ST.dauer||[]).forEach(function(x){if(x.wt!=dt.getDay()||k.i.some(function(y){return y.indexOf(x.text)>=0})||(NOT[d]||[]).some(function(y){return y.art=="aus"&&y.text==x.text}))return;h+='<div class="info nz" data-d="'+d+'" data-aus="'+esc(x.text)+'">ℹ️ '+esc(x.text)+(NX==d+"|"+x.text?' <b class="offen">Nur an diesem Tag ausblenden?</b>':"")+"</div>"});
  (ST.muell||[]).forEach(function(x){if(x.d==d&&!k.i.some(function(y){return y.indexOf(x.text)>=0}))h+='<div class="info">🗑️ '+esc(x.text)+"</div>"});
  (NOT[d]||[]).forEach(function(x){if(x.art=="aus")return;var tx=x.art=="ext"?"🥐 Extern: "+x.pax+" Pers. – "+x.wer+(x.tel?", Tel. "+x.tel:"")+(x.text?" – "+x.text:""):x.art=="termin"?"📅 "+[x.zeit,x.wer,x.mit?"mit "+x.mit:"",x.text?"– "+x.text:""].filter(Boolean).join(" "):"ℹ️ "+x.text;h+='<div class="info nz" data-d="'+d+'" data-id="'+esc(x.id)+'">'+esc(tx)+(NX==x.id?' <b class="offen">Löschen?</b>':"")+"</div>"});
- if(d>=T)h+='<button type="button" class="nadd" data-d="'+d+'">+ Info / Termin</button>';return h}
+ if(d>=T)h+='<div style="flex:1"></div><button type="button" class="nadd" data-d="'+d+'">+ Info / Termin</button>';return h}
 function nArt(a){NART=a;el("nai").classList.toggle("on",a=="info");el("nat").classList.toggle("on",a=="termin");el("ntf").hidden=a!="termin";el("nae").classList.toggle("on",a=="ext");el("nef").hidden=a!="ext";el("ntext").placeholder=a=="termin"?"Worum geht es? (optional)":a=="ext"?"Info (optional), z. B. Uhrzeit oder Allergien":"Info für alle"}
 function nOpen(d){ND=d;var dt=new Date(d+"T12:00:00");el("ntit").textContent="Eintrag für "+WT[dt.getDay()]+" "+kurz(d);["nwer","nzeit","nmit","ntext","nen","netl","nep"].forEach(function(i){el(i).value=""});el("nmsg").textContent="";nArt("info");el("nbg").hidden=false;el("ntext").focus()}
 function nNeu(){var y=window.scrollY;zeige();window.scrollTo(0,y)}
