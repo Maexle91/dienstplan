@@ -189,7 +189,7 @@ function zeige(){
   h+="</div>";k.z.forEach(function(z){if(z[1]&&z[0].toLowerCase().indexOf("hausmeister")==0)h+='<div class="info">🛠️ Hausmeister: '+esc(z[1])+"</div>"});k.i.forEach(function(x){h+='<div class="info">ℹ️ '+esc(x)+"</div>"});h+=tagNotiz(k);
   h+="</div>"});
  document.getElementById("grid").innerHTML=h;
- document.getElementById("fuss").textContent="Zuletzt geändert: "+STAND+" Uhr · wird automatisch aus dem Dienstplan aktualisiert · 🥐 = erwartete Frühstückspersonen, ab 25 kommt die zweite Frühstücksschicht";
+ document.getElementById("fuss").textContent="Zuletzt geändert: "+STAND+" Uhr · 🥐 = erwartete Frühstückspersonen, ab 25 kommt die zweite Frühstücksschicht";
  document.getElementById("prev2").disabled=idx<=0;document.getElementById("next2").disabled=idx>=W.length-1;if(window.innerWidth<=980){var th=document.getElementById("tagheute");if(SPRUNG&&th){th.scrollIntoView({block:"start"})}else if(!SPRUNG){window.scrollTo(0,0)}}SPRUNG=false;
 }
 document.getElementById("prev").onclick=function(){if(idx>0){idx--;zeige()}};
