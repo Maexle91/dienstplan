@@ -261,7 +261,7 @@ function pZeig(){var tage=[],i;for(i=0;i<7;i++){var x=new Date(PW);x.setDate(PW.
  el("pkw").textContent="Planung KW "+kwNr(tage[0]);el("prange").textContent=kurz(tage[0])+" – "+kurz(tage[6])+tage[6].slice(0,4);
  el("pinfo").textContent="Tippe eine Bewerbung an, um die Schicht zu vergeben. Gestrichelt rot = an dem Tag frei gewünscht oder im Urlaub."+(PVER&&PVER.veroeffentlicht?" Zuletzt veröffentlicht: "+new Date(PVER.veroeffentlicht).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})+" Uhr.":" Noch nichts veröffentlicht.");
  var h="";tage.forEach(function(d){var dt=new Date(d+"T12:00:00"),p=tagPlan(d);h+='<div class="day'+(d==T?" heute":"")+'"><div class="dh"><b>'+WT[dt.getDay()]+" <span>"+kurz(d)+"</span></b></div>";
-  SCH.forEach(function(s){var bew=WN.filter(function(n){var w=PWU[n];return w&&w.tage&&w.tage[d]&&(w.tage[d].s||[]).indexOf(s[0])>=0}),zu=p[s[0]]||"";
+  SCH.forEach(function(s){var bew=WN.filter(function(n){return bewirbt(n,d,s[0])}),zu=p[s[0]]||"";
    h+='<div class="ps"><small>'+s[1]+'</small><div class="wch">';
    var alle=bew.slice();if(zu&&alle.indexOf(zu)<0)alle.push(zu);
    alle.forEach(function(n){var konf=istFrei(n,d)||imUrlaub(n,d);h+='<button type="button" class="chip'+(zu==n?" on":"")+(konf?" konf":"")+'" data-d="'+d+'" data-s="'+s[0]+'" data-n="'+esc(n)+'">'+esc(n)+(bew.indexOf(n)<0?" *":"")+"</button>"});
@@ -278,21 +278,23 @@ function pZeig(){var tage=[],i;for(i=0;i<7;i++){var x=new Date(PW);x.setDate(PW.
  var nz=[];WN.forEach(function(n){var w=PWU[n];if(w&&w.notiz)nz.push(n+": "+w.notiz)});if(nz.length)el("pzahl").innerHTML+='<div class="range" style="flex-basis:100%">'+esc(nz.join(" · "))+"</div>"}
 function pAend(){el("psave").textContent="Speichert …";clearTimeout(PTIMER);PTIMER=setTimeout(function(){apiA("PUT","/admin/plan",{tage:PL.tage}).then(function(j){el("psave").textContent=j.ok?"Entwurf gespeichert ✓":"Speichern fehlgeschlagen"}).catch(function(){el("psave").textContent="Speichern fehlgeschlagen"})},700)}
 var PUNDO=null;
+function bewirbt(n,d,s){var w=PWU[n],a=w&&w.tage&&w.tage[d]?w.tage[d].s||[]:[];return a.indexOf(s)>=0||(s=="f2"&&a.indexOf("f1")>=0)}
 function pWoche(){var t=[],i;for(i=0;i<7;i++){var x=new Date(PW);x.setDate(PW.getDate()+i);t.push(isoD(x))}return t}
 function pVorschlag(){var tage=pWoche(),alt={},sl=[],n=0;
  tage.forEach(function(d){var p=tagPlan(d);alt[d]=JSON.parse(JSON.stringify(p));["f1","ci","f2","er"].forEach(function(s){if(!p[s])sl.push([d,s])})});
  function pHat(n,d){var p=PL.tage[d];return p.f1==n||p.f2==n||p.ci==n}
  function anz(n,k){var c=0;tage.forEach(function(d){if(k?PL.tage[d].er==n:pHat(n,d))c++});return c}
- function bew(n,d,s){var w=PWU[n];return !!(w&&w.tage&&w.tage[d]&&(w.tage[d].s||[]).indexOf(s)>=0)}
+ function bew(n,d,s){return bewirbt(n,d,s)}
+ function ex(n,d){return (PWU[n].tage[d].s||[]).indexOf("f2")>=0?1:0}
  function breite(n){var c=0;tage.forEach(function(d){["f1","f2","ci"].forEach(function(s){if(bew(n,d,s))c++})});return c}
  function wu(n){var v=PWU[n].proWoche;return v==null||v===""?null:Number(v)}
  function kand(d,s){return WN.filter(function(n){if(!bew(n,d,s)||istFrei(n,d)||imUrlaub(n,d))return false;if(s=="er")return true;if(pHat(n,d))return false;return wu(n)==null||anz(n)<wu(n)})}
  function rest(n){return wu(n)==null?1:wu(n)-anz(n)}
- function fuell(er){for(;;){var best=-1,bk=null,i;for(i=0;i<sl.length;i++){if((sl[i][1]=="er")!=er)continue;var k=kand(sl[i][0],sl[i][1]);if(k.length&&(!bk||k.length<bk.length)){best=i;bk=k}}
+ function fuell(er){for(;;){var best=-1,bk=null,i;for(i=0;i<sl.length;i++){if((sl[i][1]=="er"?2:sl[i][1]=="f2"?1:0)!=er)continue;var k=kand(sl[i][0],sl[i][1]);if(k.length&&(!bk||k.length<bk.length)){best=i;bk=k}}
   if(best<0)return;var d=sl[best][0],s=sl[best][1];
-  bk.sort(function(a,b){if(er){var x=(PL.tage[d].ci==a?0:1)-(PL.tage[d].ci==b?0:1);return x||anz(a,1)-anz(b,1)}return rest(b)-rest(a)||breite(a)-breite(b)});
+  bk.sort(function(a,b){if(er==2){var x=(PL.tage[d].ci==a?0:1)-(PL.tage[d].ci==b?0:1);return x||anz(a,1)-anz(b,1)}return (er==1?ex(b,d)-ex(a,d):0)||rest(b)-rest(a)||breite(a)-breite(b)});
   PL.tage[d][s]=bk[0];sl.splice(best,1);n++}}
- fuell(false);fuell(true);
+ fuell(0);fuell(1);fuell(2);
  var offen=sl.filter(function(x){return x[1]!="f2"}).length;
  if(n){PUNDO={w:tage[0],tage:alt};pAend()}pZeig();
  el("pinfo").textContent=n?"Vorschlag: "+n+" Schichten vergeben"+(offen?", "+offen+" noch offen (keine passende Bewerbung)":"")+". Du kannst jede Schicht antippen und ändern.":"Kein Vorschlag möglich: "+(offen?"für die freien Schichten gibt es keine passende Bewerbung.":"alle Schichten sind bereits vergeben.")}
