@@ -142,6 +142,7 @@ footer{font-size:11px;padding-bottom:env(safe-area-inset-bottom)}
 <div class="pnav"><button id="pp" type="button" aria-label="Vorige Woche">&#8249;</button><div class="title"><div class="kw" id="pkw"></div><div class="range" id="prange"></div></div><button id="pn" type="button" aria-label="Nächste Woche">&#8250;</button></div>
 <div class="pinfo" id="pinfo"></div>
 <div class="pz" id="pzahl"></div>
+<p style="margin:0 0 10px"><button id="plink" class="chip" type="button">🔗 Planer-Link für ein anderes Gerät kopieren</button></p>
 <div class="grid" id="pgrid"></div>
 <div class="wbar pbar"><button id="pzu" type="button">Zurück</button><button id="psave" type="button" disabled>Entwurf gespeichert ✓</button><button id="ppub" type="button">Veröffentlichen</button></div>
 </div>
@@ -275,7 +276,8 @@ function pZeig(){var tage=[],i;for(i=0;i<7;i++){var x=new Date(PW);x.setDate(PW.
  el("pzahl").innerHTML=z||'<span class="range">Für diese Woche gibt es noch keine Bewerbungen.</span>';
  var nz=[];WN.forEach(function(n){var w=PWU[n];if(w&&w.notiz)nz.push(n+": "+w.notiz)});if(nz.length)el("pzahl").innerHTML+='<div class="range" style="flex-basis:100%">'+esc(nz.join(" · "))+"</div>"}
 function pAend(){el("psave").textContent="Speichert …";clearTimeout(PTIMER);PTIMER=setTimeout(function(){apiA("PUT","/admin/plan",{tage:PL.tage}).then(function(j){el("psave").textContent=j.ok?"Entwurf gespeichert ✓":"Speichern fehlgeschlagen"}).catch(function(){el("psave").textContent="Speichern fehlgeschlagen"})},700)}
-el("pbtn").onclick=pOpen;el("pzu").onclick=pClose;
+el("pbtn").onclick=pOpen;
+el("plink").onclick=function(){var k="";try{k=localStorage.getItem("dp_k")||""}catch(e){}var u=location.origin+"/#k="+k+"&admin="+ADM,b=el("plink");(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent="Kopiert ✓ – nur an dich selbst schicken"}).catch(function(){b.textContent="Kopieren nicht möglich"})};el("pzu").onclick=pClose;
 el("pp").onclick=function(){PW.setDate(PW.getDate()-7);pZeig()};el("pn").onclick=function(){PW.setDate(PW.getDate()+7);pZeig()};
 el("pgrid").onclick=function(e){var b=e.target.closest?e.target.closest(".chip"):null;if(!b)return;var d=b.getAttribute("data-d"),s=b.getAttribute("data-s"),n=b.getAttribute("data-n"),p=tagPlan(d);if(p[s]==n)p[s]="";else p[s]=n;pZeig();pAend()};
 el("pgrid").onchange=function(e){var x=e.target;if(!x.classList||!x.classList.contains("pand")||!x.value)return;tagPlan(x.getAttribute("data-d"))[x.getAttribute("data-s")]=x.value;pZeig();pAend()};
