@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Dienstplan · Bikehotel Freiburg</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#2f4238"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dienstplan"><meta name="format-detection" content="telephone=no"><title>Dienstplan · Bikehotel Freiburg</title>
 <style>
 :root{--bg:#f3f6f4;--card:#fff;--ink:#17211c;--mut:#6b7a72;--line:#e4e9e6;--brand:#2f4238;--acc:#2e9e62;--warn:#d9534f}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1412;--card:#19201d;--ink:#eef3f0;--mut:#93a39a;--line:#28312d}}
@@ -53,13 +53,34 @@ header p{margin:3px 0 0;font-size:11px;opacity:.75;letter-spacing:.28em}
 .kb.zwei{background:transparent;color:var(--ink);border:1px solid var(--line)}
 @media(max-width:980px){.me,#liste{max-width:560px}.me select{flex:1}}
 footer{max-width:1232px;margin:14px auto 34px;padding:0 16px;color:var(--mut);font-size:12px}
-@media(max-width:980px){.grid{grid-template-columns:1fr;max-width:560px}.nav{max-width:560px}}
+.unten{display:none}
+.rows{display:block}
+@media(max-width:980px){
+.grid{grid-template-columns:1fr;max-width:560px;gap:8px;margin-top:8px}
+header{padding:12px 16px}header h1{font-size:16px}header p{font-size:10px}
+.nav{max-width:none;position:sticky;top:0;z-index:5;margin:0;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav button{height:46px;min-width:46px;font-size:22px}
+.kw{font-size:18px}.range{font-size:12px}
+.day{padding:10px 12px;scroll-margin-top:74px}
+.dh{margin-bottom:6px}
+.rows{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.row{padding:6px 0}
+.ic{width:28px;height:28px}
+.unten{display:flex;gap:8px;max-width:560px;margin:4px auto 0;padding:0 16px}
+.unten button{flex:1;height:50px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-size:15px;font-weight:600}
+.unten button:disabled{opacity:.3}
+.wisch{text-align:center;color:var(--mut);font-size:12px;margin:10px 0 0}
+footer{font-size:11px;padding-bottom:env(safe-area-inset-bottom)}
+}
+@media(min-width:981px){.wisch{display:none}}
 </style></head><body>
 <header><div><h1>BIKEHOTEL</h1><p>FREIBURG · DIENSTPLAN</p></div></header>
 <div class="nav"><button id="prev" aria-label="Vorige Woche">&#8249;</button><div class="title"><div class="kw" id="kw"></div><div class="range" id="range"></div></div><button class="heutebtn" id="heute">Heute</button><button id="next" aria-label="Nächste Woche">&#8250;</button></div>
 <div class="me"><label for="wer">Meine Schichten:</label><select id="wer"><option value="">Alle anzeigen</option></select></div>
 <div id="liste"></div>
 <div class="grid" id="grid"></div>
+<div class="unten"><button id="prev2">&#8249; Vorige Woche</button><button id="next2">Nächste Woche &#8250;</button></div>
+<div class="wisch">Tipp: nach links oder rechts wischen, um die Woche zu wechseln</div>
 <footer><div id="fuss"></div><div style="margin-top:8px">© <span id="jahr"></span> Max Haufe · Bikehotel Freiburg</div></footer>
 <script>
 var W=[],STAND="";
@@ -90,19 +111,23 @@ function zeige(){
   var d=new Date(k.d+"T12:00:00"),heute=k.d==T,alt=k.d<T;
   h+='<div class="day'+(heute?" heute":"")+(alt?" alt":"")+'"'+(heute?' id="tagheute"':"")+'><div class="dh"><b>'+WT[d.getDay()]+" <span>"+kurz(k.d)+"</span></b>"+(heute?'<span class="badge">Heute</span>':"")+"</div>";
   if(k.p!=null)h+='<div class="pax'+(k.p>=25?" voll":"")+'">🥐 '+(k.d>T?"vsl. ":"")+k.p+" Frühstücke</div>";
-  var map={};k.z.forEach(function(z){map[z[0]]=z[1]});
+  var map={};k.z.forEach(function(z){map[z[0]]=z[1]});h+='<div class="rows">';
   titel.forEach(function(t){var a=art(t),v=map[t]||"";var zweite=t.toLowerCase().indexOf("frühstück ab")==0;
    var txt=v?"<b>"+esc(v).replace(/, /g,"<br>")+"</b>":(zweite&&k.p>=25&&!alt?'<b class="offen">noch offen</b>':'<b class="leer">–</b>');
    h+='<div class="row'+(WER&&hat(v,WER)?" ich":"")+'"><div class="ic" style="background:'+a[1]+'">'+a[0]+'</div><div class="tx"><small>'+esc(a[2]||t)+"</small>"+txt+"</div></div>"});
-  k.i.forEach(function(x){h+='<div class="info">ℹ️ '+esc(x)+"</div>"});
+  h+="</div>";k.i.forEach(function(x){h+='<div class="info">ℹ️ '+esc(x)+"</div>"});
   h+="</div>"});
  document.getElementById("grid").innerHTML=h;
  document.getElementById("fuss").textContent="Zuletzt geändert: "+STAND+" Uhr · wird automatisch aus dem Dienstplan aktualisiert · 🥐 = erwartete Frühstückspersonen, ab 25 kommt die zweite Frühstücksschicht";
- var th=document.getElementById("tagheute");if(th&&window.innerWidth<=980)th.scrollIntoView({block:"center"});
+ document.getElementById("prev2").disabled=idx<=0;document.getElementById("next2").disabled=idx>=W.length-1;if(window.innerWidth<=980){var th=document.getElementById("tagheute");if(SPRUNG&&th){th.scrollIntoView({block:"start"})}else if(!SPRUNG){window.scrollTo(0,0)}}SPRUNG=false;
 }
 document.getElementById("prev").onclick=function(){if(idx>0){idx--;zeige()}};
 document.getElementById("next").onclick=function(){if(idx<W.length-1){idx++;zeige()}};
-document.getElementById("heute").onclick=function(){idx=aktuelle();zeige()};
+document.getElementById("heute").onclick=function(){idx=aktuelle();SPRUNG=true;zeige()};
+var SPRUNG=true;
+document.getElementById("prev2").onclick=function(){document.getElementById("prev").click()};
+document.getElementById("next2").onclick=function(){document.getElementById("next").click()};
+(function(){var x0=null,y0=null,g=document.getElementById("grid");g.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});g.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dy)<45){document.getElementById(dx<0?"next":"prev").click()}},{passive:true})})();
 document.addEventListener("keydown",function(e){if(e.key=="ArrowLeft")document.getElementById("prev").click();if(e.key=="ArrowRight")document.getElementById("next").click()});
 var WER="";
 function teile(v){return String(v||"").split(/\s*(?:,|\/|\+|&| und )\s*/).map(function(x){return x.trim()}).filter(Boolean)}
