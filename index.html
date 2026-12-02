@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Dienstplan · Bikehotel Freiburg</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#17211c;--mut:#6b7a72;--line:#e4e9e6;--brand:#2f4238;--acc:#2e9e62;--warn:#d9534f}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1412;--card:#19201d;--ink:#eef3f0;--mut:#93a39a;--line:#28312d}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--brand);color:#fff;padding:18px 20px}
+header div{max-width:1200px;margin:0 auto}
+header h1{margin:0;font-size:19px;letter-spacing:.16em;font-weight:700}
+header p{margin:3px 0 0;font-size:11px;opacity:.75;letter-spacing:.28em}
+.nav{display:flex;align-items:center;gap:8px;max-width:1232px;margin:18px auto 4px;padding:0 16px}
+.nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;height:44px;min-width:44px;font-size:20px;cursor:pointer}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav .heutebtn{font-size:13px;padding:0 14px;font-weight:600}
+.nav .title{flex:1;text-align:center}
+.kw{font-size:21px;font-weight:700}
+.range{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;max-width:1232px;margin:12px auto;padding:0 16px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.day.heute{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.day.alt{opacity:.55}
+.dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.dh b{font-size:17px}
+.dh span{color:var(--mut);font-size:13px}
+.badge{background:var(--acc);color:#fff;border-radius:99px;font-size:11px;padding:2px 9px;font-weight:700}
+.pax{font-size:13px;color:var(--mut);margin-bottom:6px}
+.pax.voll{color:var(--ink);font-weight:700}
+.row{display:flex;gap:9px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.tx{min-width:0}
+.tx small{display:block;color:var(--mut);font-size:11px;line-height:1.15}
+.tx b{font-size:14px;overflow-wrap:anywhere}
+.leer{color:var(--mut);font-weight:400}
+.offen{color:var(--warn)}
+.info{font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:7px}
+.me{max-width:1232px;margin:10px auto 0;padding:0 16px;display:flex;gap:8px;align-items:center}
+.me select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;padding:0 12px;min-width:220px}
+.me label{font-size:13px;color:var(--mut)}
+#liste{max-width:1232px;margin:12px auto 0;padding:0 16px}
+.lk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.lk h2{margin:0 0 8px;font-size:17px}
+.lk .sum{color:var(--mut);font-size:13px;margin-bottom:8px}
+.le{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.le .dt{width:92px;flex:none;font-weight:700}
+.le .dt small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.le.h .dt{color:var(--acc)}
+.le .wo{margin-left:auto;color:var(--mut);font-size:12px;white-space:nowrap}
+.row.ich b{color:var(--acc)}
+.kal{margin:4px 0 10px}
+.kb{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px;margin:0 8px 6px 0}
+.kb.zwei{background:transparent;color:var(--ink);border:1px solid var(--line)}
+@media(max-width:980px){.me,#liste{max-width:560px}.me select{flex:1}}
+footer{max-width:1232px;margin:14px auto 34px;padding:0 16px;color:var(--mut);font-size:12px}
+@media(max-width:980px){.grid{grid-template-columns:1fr;max-width:560px}.nav{max-width:560px}}
+</style></head><body>
+<header><div><h1>BIKEHOTEL</h1><p>FREIBURG · DIENSTPLAN</p></div></header>
+<div class="nav"><button id="prev" aria-label="Vorige Woche">&#8249;</button><div class="title"><div class="kw" id="kw"></div><div class="range" id="range"></div></div><button class="heutebtn" id="heute">Heute</button><button id="next" aria-label="Nächste Woche">&#8250;</button></div>
+<div class="me"><label for="wer">Meine Schichten:</label><select id="wer"><option value="">Alle anzeigen</option></select></div>
+<div id="liste"></div>
+<div class="grid" id="grid"></div>
+<footer id="fuss"></footer>
+<script>
+var W=[],STAND="";
+var WT=["So","Mo","Di","Mi","Do","Fr","Sa"];
+function pad(n){return(n<10?"0":"")+n}
+var jetzt=new Date(),T=jetzt.getFullYear()+"-"+pad(jetzt.getMonth()+1)+"-"+pad(jetzt.getDate());
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function art(t){t=t.toLowerCase();
+ if(t.indexOf("erreichbar")==0)return["📞","rgba(30,136,229,.16)","Erreichbar"];
+ if(t.indexOf("frühstück ab")==0)return["☕","rgba(141,110,99,.18)","2. Frühstück (ab 25)"];
+ if(t.indexOf("frühstück")==0)return["☕","rgba(141,110,99,.18)","Frühstück"];
+ if(t.indexOf("check")==0)return["🔑","rgba(249,168,37,.2)","Check-in"];
+ if(t.indexOf("urlaub")==0)return["🏖️","rgba(0,172,193,.16)","Urlaub"];
+ return["•","rgba(128,128,128,.15)",null]}
+function kwNr(iso){var d=new Date(iso+"T12:00:00");var t=new Date(d);t.setDate(d.getDate()+3-((d.getDay()+6)%7));var j=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-j)/864e5-3+((j.getDay()+6)%7))/7)}
+function kurz(iso){return iso.slice(8,10)+"."+iso.slice(5,7)+"."}
+var idx=W.length-1;
+function aktuelle(){for(var i=0;i<W.length;i++){if(W[i][W[i].length-1].d>=T)return i}return W.length-1}
+function zeige(){
+ var w=W[idx];if(!w){document.getElementById("grid").innerHTML="<p>Kein Dienstplan vorhanden.</p>";return}
+ document.getElementById("kw").textContent="KW "+kwNr(w[0].d);
+ document.getElementById("range").textContent=kurz(w[0].d)+" – "+kurz(w[w.length-1].d)+w[w.length-1].d.slice(0,4);
+ document.getElementById("prev").disabled=idx<=0;document.getElementById("next").disabled=idx>=W.length-1;
+ var titel=[];w.forEach(function(k){k.z.forEach(function(z){if((z[1]||z[0].toLowerCase().indexOf("frühstück ab")==0)&&titel.indexOf(z[0])<0)titel.push(z[0])})});
+ var h="";
+ w.forEach(function(k){
+  var d=new Date(k.d+"T12:00:00"),heute=k.d==T,alt=k.d<T;
+  h+='<div class="day'+(heute?" heute":"")+(alt?" alt":"")+'"'+(heute?' id="tagheute"':"")+'><div class="dh"><b>'+WT[d.getDay()]+" <span>"+kurz(k.d)+"</span></b>"+(heute?'<span class="badge">Heute</span>':"")+"</div>";
+  if(k.p!=null)h+='<div class="pax'+(k.p>=25?" voll":"")+'">🥐 '+(k.d>T?"vsl. ":"")+k.p+" Frühstücke</div>";
+  var map={};k.z.forEach(function(z){map[z[0]]=z[1]});
+  titel.forEach(function(t){var a=art(t),v=map[t]||"";var zweite=t.toLowerCase().indexOf("frühstück ab")==0;
+   var txt=v?"<b>"+esc(v).replace(/, /g,"<br>")+"</b>":(zweite&&k.p>=25&&!alt?'<b class="offen">noch offen</b>':'<b class="leer">–</b>');
+   h+='<div class="row'+(WER&&hat(v,WER)?" ich":"")+'"><div class="ic" style="background:'+a[1]+'">'+a[0]+'</div><div class="tx"><small>'+esc(a[2]||t)+"</small>"+txt+"</div></div>"});
+  k.i.forEach(function(x){h+='<div class="info">ℹ️ '+esc(x)+"</div>"});
+  h+="</div>"});
+ document.getElementById("grid").innerHTML=h;
+ document.getElementById("fuss").textContent="Zuletzt geändert: "+STAND+" Uhr · wird automatisch aus dem Dienstplan aktualisiert · 🥐 = erwartete Frühstückspersonen, ab 25 kommt die zweite Frühstücksschicht";
+ var th=document.getElementById("tagheute");if(th&&window.innerWidth<=980)th.scrollIntoView({block:"center"});
+}
+document.getElementById("prev").onclick=function(){if(idx>0){idx--;zeige()}};
+document.getElementById("next").onclick=function(){if(idx<W.length-1){idx++;zeige()}};
+document.getElementById("heute").onclick=function(){idx=aktuelle();zeige()};
+document.addEventListener("keydown",function(e){if(e.key=="ArrowLeft")document.getElementById("prev").click();if(e.key=="ArrowRight")document.getElementById("next").click()});
+var WER="";
+function teile(v){return String(v||"").split(/\s*(?:,|\/|\+|&| und )\s*/).map(function(x){return x.trim()}).filter(Boolean)}
+function hat(v,n){return teile(v).some(function(x){return x.split(" ")[0].toLowerCase()==n.toLowerCase()})}
+function namen(){var s={};W.forEach(function(w){w.forEach(function(k){k.z.forEach(function(z){if(z[0].toLowerCase().indexOf("urlaub")==0)return;teile(z[1]).forEach(function(x){if(/^[A-ZÄÖÜ][a-zäöüßé-]+$/.test(x))s[x]=1})})})});return Object.keys(s).sort(function(a,b){return a.localeCompare(b,"de")})}
+function liste(){var el=document.getElementById("liste");if(!WER){el.innerHTML="";return}
+ var h="",n=0;W.forEach(function(w){w.forEach(function(k){if(k.d<T)return;var r=[];k.z.forEach(function(z){if(hat(z[1],WER)){var a=art(z[0]);r.push(a[0]+" "+esc(a[2]||z[0]))}});if(!r.length)return;n++;var d=new Date(k.d+"T12:00:00");
+  h+='<div class="le'+(k.d==T?" h":"")+'"><div class="dt">'+WT[d.getDay()]+" "+kurz(k.d)+(k.d==T?"<small>heute</small>":"")+"</div><div>"+r.join("<br>")+(k.i.length?'<div class="range">'+esc(k.i.join(" · "))+"</div>":"")+'</div><div class="wo">KW '+kwNr(k.d)+"</div></div>"})});
+ el.innerHTML='<div class="lk"><h2>Schichten von '+esc(WER)+'</h2><div class="sum">'+(n?n+" Tage ab heute, soweit der Dienstplan reicht":"Ab heute sind keine Schichten eingetragen.")+"</div>"+kal()+h+"</div>"}
+function slug(n){return n.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/é/g,"e").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function kal(){return '<div class="kal"><a class="kb" href="#" onclick="return ics()">\uD83D\uDCC5 In meinen Kalender laden</a><div class="range">Lädt alle Schichten ab heute als Kalenderdatei für iPhone und Android. Nach Änderungen im Dienstplan bitte neu laden.</div></div>'}
+function ics(){var z=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Bikehotel Freiburg//Dienstplan//DE","CALSCALE:GREGORIAN","METHOD:PUBLISH"];var st=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";W.forEach(function(w){w.forEach(function(k){if(k.d<T)return;k.z.forEach(function(x){if(!hat(x[1],WER))return;var a=art(x[0]),e=new Date(k.d+"T12:00:00");e.setDate(e.getDate()+1);var de=e.getFullYear()+pad(e.getMonth()+1)+pad(e.getDate());z.push("BEGIN:VEVENT","UID:"+k.d+"-"+slug(x[0])+"-"+slug(WER)+"@dienstplan.bikehotel-freiburg","DTSTAMP:"+st,"DTSTART;VALUE=DATE:"+k.d.replace(/-/g,""),"DTEND;VALUE=DATE:"+de,"SUMMARY:Bikehotel: "+(a[2]||x[0]));if(k.i.length)z.push("DESCRIPTION:"+k.i.join(" / ").replace(/[,;]/g," "));z.push("END:VEVENT")})})});z.push("END:VCALENDAR");var b=new Blob([z.join("\r\n")+"\r\n"],{type:"text/calendar;charset=utf-8"}),u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="dienstplan-"+slug(WER)+".ics";document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove()},2000);return false}
+function start(){var s=document.getElementById("wer");namen().forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n;s.appendChild(o)});try{WER=localStorage.getItem("dp_wer")||""}catch(e){}if([].some.call(s.options,function(o){return o.value==WER}))s.value=WER;else WER="";s.onchange=function(){WER=s.value;try{localStorage.setItem("dp_wer",WER)}catch(e){}liste();zeige()};idx=aktuelle();liste();zeige()}
+function b64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function meld(t){document.getElementById("grid").innerHTML='<div class="day" style="grid-column:1/-1">'+t+"</div>"}
+(function(){var m=/[#&]k=([A-Za-z0-9_-]+)/.exec(location.hash),k=m?m[1]:null;try{if(k)localStorage.setItem("dp_k",k);else k=localStorage.getItem("dp_k")}catch(e){}
+if(k&&location.hash)try{history.replaceState(null,"",location.pathname)}catch(e){}
+if(!k){meld("Bitte den Dienstplan einmal über <b>bikehotel-freiburg.de/dienstplan</b> öffnen.");return}
+meld("Dienstplan wird geladen …");
+fetch("daten.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){var d=b64(x.trim());return crypto.subtle.importKey("raw",b64(k),"AES-GCM",false,["decrypt"]).then(function(key){return crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(0,12)},key,d.slice(12))})}).then(function(buf){var o=JSON.parse(new TextDecoder().decode(buf));W=o.W;STAND=o.stand;start()}).catch(function(){try{localStorage.removeItem("dp_k")}catch(e){}meld("Der Dienstplan konnte nicht geladen werden. Bitte über <b>bikehotel-freiburg.de/dienstplan</b> neu öffnen.")})})();
+</script></body></html>
