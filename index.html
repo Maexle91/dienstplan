@@ -118,6 +118,7 @@ function ics(){var z=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Bikehotel Freib
 function start(){var s=document.getElementById("wer");namen().forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n;s.appendChild(o)});try{WER=localStorage.getItem("dp_wer")||""}catch(e){}if([].some.call(s.options,function(o){return o.value==WER}))s.value=WER;else WER="";s.onchange=function(){WER=s.value;try{localStorage.setItem("dp_wer",WER)}catch(e){}liste();zeige()};idx=aktuelle();liste();zeige()}
 function b64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 function meld(t){document.getElementById("grid").innerHTML='<div class="day" style="grid-column:1/-1">'+t+"</div>"}
+if(location.protocol=="http:"){location.replace("https://"+location.host+location.pathname+location.hash)}
 (function(){var m=/[#&]k=([A-Za-z0-9_-]+)/.exec(location.hash),k=m?m[1]:null;try{if(k)localStorage.setItem("dp_k",k);else k=localStorage.getItem("dp_k")}catch(e){}
 if(k&&location.hash)try{history.replaceState(null,"",location.pathname)}catch(e){}
 if(!k){meld("Weiter zur Anmeldung …");location.replace("https://bikehotel-freiburg.de/dienstplan/");return}
