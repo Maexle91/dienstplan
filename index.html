@@ -73,7 +73,7 @@ body.p .nav,body.p .me,body.p #liste,body.p #grid,body.p .unten,body.p .wisch{di
 .pfrei{font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:7px}
 .pinfo{font-size:13px;color:var(--mut);margin:0 0 10px}
 .pbar{max-width:1232px}
-.plbox{display:flex;gap:6px;max-width:320px;margin-top:10px}.plbox[hidden]{display:none}.chip[hidden]{display:none}.wzeit{margin-top:8px;max-width:280px}.wzeit[hidden]{display:none}.pma{margin:16px 0}.pma summary{cursor:pointer;color:var(--mut);font-size:13px;margin-bottom:8px}
+.plbox{display:flex;gap:6px;max-width:320px;margin-top:10px}.plbox[hidden]{display:none}.chip[hidden]{display:none}.wzeit{margin-top:8px;max-width:280px}.wzeit[hidden]{display:none}body.o .nav,body.o .me,body.o #liste,body.o #grid,body.o .unten,body.o .wisch{display:none!important}.pma{margin:16px 0}.pma summary{cursor:pointer;color:var(--mut);font-size:13px;margin-bottom:8px}
 .pbar #ppub{background:var(--acc);border-color:var(--acc);color:#fff}
 @media(max-width:980px){#planer{max-width:560px}}
 body.w .nav,body.w .me,body.w #liste,body.w #grid,body.w .unten,body.w .wisch{display:none!important}
@@ -124,7 +124,7 @@ footer{font-size:11px;padding-bottom:env(safe-area-inset-bottom)}
 </style></head><body>
 <header><div><h1>BIKEHOTEL</h1><p>FREIBURG · DIENSTPLAN</p></div></header>
 <div class="nav"><button id="prev" aria-label="Vorige Woche">&#8249;</button><div class="title"><div class="kw" id="kw"></div><div class="range" id="range"></div></div><button class="heutebtn" id="heute">Heute</button><button id="next" aria-label="Nächste Woche">&#8250;</button></div>
-<div class="me"><label for="wer">Meine Schichten:</label><select id="wer"><option value="">Alle anzeigen</option></select><button id="wbtn" class="wopen" type="button">✍️ Wunschschichten</button><button id="pbtn" class="wopen" type="button" hidden style="margin-left:0;background:var(--brand)">🗂️ Planung</button></div>
+<div class="me"><label for="wer">Meine Schichten:</label><select id="wer"><option value="">Alle anzeigen</option></select><button id="wbtn" class="wopen" type="button">✍️ Wunschschichten</button><button id="obtn" class="wopen" type="button" hidden style="margin-left:0;background:var(--brand)">📋 Offene Schichten</button><button id="pbtn" class="wopen" type="button" hidden style="margin-left:0;background:var(--brand)">🗂️ Planung</button></div>
 <div id="liste"></div>
 <div id="wunsch" hidden><div class="lk"><h2>Wunschschichten</h2><div class="sum">Trag ein, wann du arbeiten möchtest. Nur Max sieht deine Wünsche. Du kannst sie jederzeit ändern.</div>
 <label class="wl" for="wname">Dein Vorname</label><input id="wname" class="win" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Vorname eintippen"><div class="range" id="whint" style="margin-top:6px"></div>
@@ -139,11 +139,12 @@ footer{font-size:11px;padding-bottom:env(safe-area-inset-bottom)}
 <div class="grid" id="grid"></div>
 <div class="unten"><button id="prev2">&#8249; Vorige Woche</button><button id="next2">Nächste Woche &#8250;</button></div>
 <div class="wisch">Tipp: nach links oder rechts wischen, um die Woche zu wechseln</div>
+<div id="offen" hidden><div class="lk"><h2>Offene Schichten</h2><div class="sum">Hier siehst du alle Schichten, die noch frei sind. Wer zuerst tippt, hat die Schicht. Ändern kann sie danach nur Max.</div><label class="wl" for="oname">Dein Vorname</label><input id="oname" class="win" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Vorname eintippen"><div class="range" id="ohint" style="margin-top:6px"></div><div id="oliste"></div></div><div class="wbar"><button id="ozu" type="button">Zurück zum Dienstplan</button></div></div>
 <div id="planer" hidden>
 <div class="pnav"><button id="pp" type="button" aria-label="Vorige Woche">&#8249;</button><div class="title"><div class="kw" id="pkw"></div><div class="range" id="prange"></div></div><button id="pn" type="button" aria-label="Nächste Woche">&#8250;</button></div>
 <div class="pinfo" id="pinfo"></div>
 <div class="pz" id="pzahl"></div>
-<p style="margin:0 0 10px;display:flex;gap:6px;flex-wrap:wrap"><button id="pvor" class="chip" type="button">✨ Vorschlag für diese Woche</button><button id="pundo" class="chip" type="button" hidden>↩ Vorschlag zurücknehmen</button><button id="pout" class="chip" type="button" style="margin-left:auto">Abmelden</button></p>
+<p style="margin:0 0 10px;display:flex;gap:6px;flex-wrap:wrap"><button id="pvor" class="chip" type="button">✨ Vorschlag für diese Woche</button><button id="pundo" class="chip" type="button" hidden>↩ Vorschlag zurücknehmen</button><button id="pwa" class="chip" type="button">📣 Offene Schichten per WhatsApp</button><button id="pout" class="chip" type="button" style="margin-left:auto">Abmelden</button></p>
 <div class="grid" id="pgrid"></div>
 <details class="pma"><summary>Mitarbeiter verwalten</summary><div class="range" style="margin-bottom:8px">Antippen, um jemanden zu entfernen. Neue Namen können sich sofort eintragen.</div><div id="pmal" class="wch"></div><div class="plbox" style="max-width:460px"><input id="pmn" class="win" placeholder="Vorname" maxlength="30" autocomplete="off"><select id="pmr" class="win"><option value="">Team</option><option value="hm">Hausmeister</option></select><button id="pmadd" class="chip" type="button">Hinzufügen</button></div><div class="range" id="pmmsg" style="margin-top:6px"></div></details>
 <div class="wbar pbar"><button id="pzu" type="button">Zurück</button><button id="psave" type="button" disabled>Entwurf gespeichert ✓</button><button id="ppub" type="button">Veröffentlichen</button></div>
@@ -213,6 +214,17 @@ var API="https://dienstplan-api.round-smoke-0890.workers.dev",TEAM="",WN=[],WU=n
 var SCH=[["f1","Frühstück"],["f2","2. Frühstück"],["ci","Check-in"],["er","Erreichbar"]];
 var HM=["Errol","Pavlo","Nolan","Andi"],SCHH=[["hv","Vormittags"],["hn","Nachmittags"]];
 function istHM(n){return HM.indexOf(n)>=0}
+var PUB=null,OFFEN=/offen/.test(location.hash),OTIT={f1:"Frühstück",f2:"2. Frühstück",ci:"Check-in",er:"Erreichbar"},OX="",PLTS="";
+function offene(von,bis){var l=[];if(!PUB||!PUB.tage)return l;Object.keys(PUB.tage).sort().forEach(function(d){if(d<T||(von&&d<von)||(bis&&d>bis))return;var p=PUB.tage[d],k=tagIn(d),dt=new Date(d+"T12:00:00"),we=dt.getDay()==0||dt.getDay()==6;["f1","f2","ci","er"].forEach(function(s){if(p[s])return;if(s=="f2"&&!we&&!(k&&k.p>=25))return;l.push({d:d,s:s})})});return l}
+function selbst(d,s,n){return !!(PVER&&PVER.selbst&&PVER.selbst.some(function(x){return x.d==d&&x.s==s&&x.n==n}))}
+function oKnopf(){var n=offene().length;el("obtn").hidden=!n;el("obtn").textContent="📋 Offene Schichten ("+n+")"}
+function oName(){var v=el("oname").value.trim().toLowerCase(),n="";WN.forEach(function(x){if(x.toLowerCase()==v&&!istHM(x))n=x});return n}
+function oZeig(){var l=offene(),n=oName(),h="",alt="";el("ohint").textContent=n?"Hallo "+n+"! Tippe auf eine Schicht, um sie zu übernehmen.":"Bitte zuerst deinen Vornamen vollständig eintippen.";
+ l.forEach(function(x){var dt=new Date(x.d+"T12:00:00"),key=x.d+"|"+x.s;if(x.d!=alt){if(alt)h+="</div></div>";alt=x.d;h+='<div class="wd'+(dt.getDay()==0||dt.getDay()==6?" we":"")+'"><div class="wdt"><b>'+WT[dt.getDay()]+"</b> "+kurz(x.d)+'</div><div class="wch">'}
+  h+='<button type="button" class="chip'+(OX==key?" on":"")+'" data-k="'+key+'"'+(n?"":" disabled")+">"+(OX==key?OTIT[x.s]+" – wirklich übernehmen?":OTIT[x.s])+"</button>"});
+ if(alt)h+="</div></div>";el("oliste").innerHTML=h||'<div class="range" style="margin-top:12px">Gerade sind keine Schichten offen.</div>'}
+function oOpen(){document.body.classList.add("o");el("offen").hidden=false;window.scrollTo(0,0);OX="";var go=function(){if(WER&&!el("oname").value)el("oname").value=WER;oZeig()};if(WN.length)go();else api("GET","/namen").then(function(j){WN=j.namen||[];if(j.hm)HM=j.hm;go()}).catch(function(){go()})}
+function oClose(){document.body.classList.remove("o");el("offen").hidden=true;window.scrollTo(0,0)}
 function hmText(w){var s=w&&w.s||[],a=[];if(s.indexOf("hv")>=0)a.push("vorm.");if(s.indexOf("hn")>=0)a.push("nachm.");return a.join(" + ")+(w&&w.zeit?(a.length?" ":"")+w.zeit:"")}
 function hmSetz(d,n){var p=tagPlan(d),a=p.hm||[],i=-1;a.forEach(function(x,j){if(x.n==n)i=j});if(i>=0)a.splice(i,1);else{var w=PWU[n];a.push({n:n,t:hmText(w&&w.tage?w.tage[d]:null)})}p.hm=a}
 function hmFrisch(){var c=false;Object.keys(PL.tage).forEach(function(d){(PL.tage[d].hm||[]).forEach(function(x){var w=PWU[x.n],t=w&&w.tage&&w.tage[d]&&(w.tage[d].s||[]).length?hmText(w.tage[d]):x.t;if(t!=x.t){x.t=t;c=true}})});if(c)pAend()}
@@ -264,17 +276,17 @@ function imUrlaub(n,d){var w=PWU[n];return !!(w&&(w.urlaub||[]).some(function(u)
 function istFrei(n,d){var w=PWU[n];return !!(w&&w.tage&&w.tage[d]&&w.tage[d].frei)}
 function pOpen(){document.body.classList.add("p");el("planer").hidden=false;window.scrollTo(0,0);el("pinfo").textContent="Lade Bewerbungen …";
  var a=WN.length?Promise.resolve():api("GET","/namen").then(function(j){WN=j.namen||[];if(j.hm)HM=j.hm});
- Promise.all([a,apiA("GET","/admin/wuensche"),apiA("GET","/admin/plan")]).then(function(r){if(!r[1].ok){ADM="";try{localStorage.removeItem("dp_admin")}catch(e){}pClose();el("plbox").hidden=false;el("plmsg").textContent="Bitte neu anmelden.";el("plpw").focus();return}PWU=r[1].wuensche||{};PL=r[2].entwurf||{tage:{}};if(!PL.tage)PL.tage={};PVER=r[2].veroeffentlicht;PLOK=true;if(!PW)PW=montag(jetzt);hmFrisch();pZeig()}).catch(function(){el("pinfo").textContent="Die Planung konnte nicht geladen werden."})}
+ Promise.all([a,apiA("GET","/admin/wuensche"),apiA("GET","/admin/plan")]).then(function(r){if(!r[1].ok){ADM="";try{localStorage.removeItem("dp_admin")}catch(e){}pClose();el("plbox").hidden=false;el("plmsg").textContent="Bitte neu anmelden.";el("plpw").focus();return}PWU=r[1].wuensche||{};PL=r[2].entwurf||{tage:{}};if(!PL.tage)PL.tage={};PVER=r[2].veroeffentlicht;if(PVER&&PVER.tage)PUB=PVER;PLOK=true;PLTS=new Date().toISOString();if(!PW)PW=montag(jetzt);hmFrisch();pZeig()}).catch(function(){el("pinfo").textContent="Die Planung konnte nicht geladen werden."})}
 var PLOK=false;
 function pClose(){if(ADM){var tk=ADM,hd={"Content-Type":"application/json","X-Admin":tk},ok=PLOK;ADM="";clearTimeout(PTIMER);(ok?fetch(API+"/admin/plan",{method:"PUT",headers:hd,body:JSON.stringify({tage:PL.tage}),keepalive:true}).catch(function(){}):Promise.resolve()).then(function(){return fetch(API+"/admin/abmelden",{method:"POST",headers:hd,keepalive:true})}).catch(function(){})}PLOK=false;el("plbox").hidden=true;el("plpw").value="";el("plmsg").textContent="";document.body.classList.remove("p");el("planer").hidden=true;window.scrollTo(0,0)}
 function pZeig(){var tage=[],i;for(i=0;i<7;i++){var x=new Date(PW);x.setDate(PW.getDate()+i);tage.push(isoD(x))}
  el("pkw").textContent="Planung KW "+kwNr(tage[0]);el("prange").textContent=kurz(tage[0])+" – "+kurz(tage[6])+tage[6].slice(0,4);
- el("pinfo").textContent="Tippe eine Bewerbung an, um die Schicht zu vergeben. Gestrichelt rot = an dem Tag frei gewünscht oder im Urlaub."+(PVER&&PVER.veroeffentlicht?" Zuletzt veröffentlicht: "+new Date(PVER.veroeffentlicht).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})+" Uhr.":" Noch nichts veröffentlicht.");
+ el("pinfo").textContent="Tippe eine Bewerbung an, um die Schicht zu vergeben. Gestrichelt rot = an dem Tag frei gewünscht oder im Urlaub. ✋ = hat sich selbst eingetragen."+(PVER&&PVER.veroeffentlicht?" Zuletzt veröffentlicht: "+new Date(PVER.veroeffentlicht).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})+" Uhr.":" Noch nichts veröffentlicht.");
  var h="";tage.forEach(function(d){var dt=new Date(d+"T12:00:00"),p=tagPlan(d);h+='<div class="day'+(d==T?" heute":"")+'"><div class="dh"><b>'+WT[dt.getDay()]+" <span>"+kurz(d)+"</span></b></div>";
   SCH.forEach(function(s){var bew=WN.filter(function(n){return bewirbt(n,d,s[0])}),zu=p[s[0]]||"";
    h+='<div class="ps"><small>'+s[1]+'</small><div class="wch">';
    var alle=bew.slice();if(zu&&alle.indexOf(zu)<0)alle.push(zu);
-   alle.forEach(function(n){var konf=istFrei(n,d)||imUrlaub(n,d);h+='<button type="button" class="chip'+(zu==n?" on":"")+(konf?" konf":"")+'" data-d="'+d+'" data-s="'+s[0]+'" data-n="'+esc(n)+'">'+esc(n)+(bew.indexOf(n)<0?" *":"")+"</button>"});
+   alle.forEach(function(n){var konf=istFrei(n,d)||imUrlaub(n,d);h+='<button type="button" class="chip'+(zu==n?" on":"")+(konf?" konf":"")+'" data-d="'+d+'" data-s="'+s[0]+'" data-n="'+esc(n)+'">'+esc(n)+(bew.indexOf(n)<0?" *":"")+(selbst(d,s[0],n)?" ✋":"")+"</button>"});
    h+='<select class="pand" data-d="'+d+'" data-s="'+s[0]+'"><option value="">'+(bew.length?"+ andere":"keine Bewerbung – wählen")+"</option>";
    WN.forEach(function(n){if(alle.indexOf(n)<0&&!istHM(n))h+='<option value="'+esc(n)+'">'+esc(n)+(imUrlaub(n,d)?" (Urlaub)":istFrei(n,d)?" (frei gewünscht)":"")+"</option>"});
    h+="</select></div></div>"});
@@ -315,6 +327,15 @@ function pVorschlag(){var tage=pWoche(),alt={},sl=[],n=0;
  el("pinfo").textContent=n?"Vorschlag: "+n+" Schichten vergeben"+(offen?", "+offen+" noch offen (keine passende Bewerbung)":"")+". Du kannst jede Schicht antippen und ändern.":"Kein Vorschlag möglich: "+(offen?"für die freien Schichten gibt es keine passende Bewerbung.":"alle Schichten sind bereits vergeben.")}
 el("pvor").onclick=pVorschlag;
 el("pundo").onclick=function(){if(!PUNDO)return;Object.keys(PUNDO.tage).forEach(function(d){PL.tage[d]=PUNDO.tage[d]});PUNDO=null;pAend();pZeig()};
+el("oliste").onclick=function(e){var b=e.target.closest?e.target.closest(".chip"):null,n=oName();if(!b||!n)return;var key=b.getAttribute("data-k");if(OX!=key){OX=key;oZeig();return}OX="";b.disabled=true;b.textContent="Wird eingetragen …";var t=key.split("|");
+ api("POST","/nehmen",{name:n,d:t[0],s:t[1]}).then(function(j){if(j.ok){PUB=j.plan;mische(PUB);zeige();oKnopf();oZeig();el("ohint").textContent="✓ Eingetragen: "+OTIT[t[1]]+" am "+kurz(t[0])+" – danke, "+n+"!"}else if(j.fehler=="vergeben"){return api("GET","/plan").then(function(p){if(p.plan){PUB=p.plan;mische(PUB);zeige();oKnopf()}oZeig();el("ohint").textContent="Die Schicht hat inzwischen "+j.wer+" übernommen."})}else{oZeig();el("ohint").textContent=j.fehler=="doppelt"?"Du hast an dem Tag schon eine Schicht.":"Das hat nicht geklappt. Bitte die Seite neu laden."}}).catch(function(){oZeig();el("ohint").textContent="Das hat nicht geklappt. Bitte später noch einmal versuchen."})};
+el("oname").oninput=function(){OX="";oZeig()};el("obtn").onclick=oOpen;el("ozu").onclick=oClose;
+el("pwa").onclick=function(){var mo=new Date(PW);mo.setDate(mo.getDate()+3);var y=mo.getFullYear(),m=mo.getMonth(),l=offene(y+"-"+pad(m+1)+"-01",y+"-"+pad(m+1)+"-31");
+ if(!PUB){el("pinfo").textContent="Es ist noch nichts veröffentlicht. Erst veröffentlichen, dann teilen.";return}
+ if(!l.length){el("pinfo").textContent="Im "+MON[m]+" sind im veröffentlichten Plan keine Schichten offen.";return}
+ var tx="Hallo zusammen 👋\nder Dienstplan für "+MON[m]+" ist online. Diese Schichten sind noch offen:\n",alt="";l.forEach(function(x){var dt=new Date(x.d+"T12:00:00");if(x.d!=alt){alt=x.d;tx+="\n• "+WT[dt.getDay()]+" "+kurz(x.d)+": "}else tx+=", ";tx+=OTIT[x.s]});
+ tx+="\n\nHier könnt ihr euch direkt eintragen (wer zuerst tippt, hat die Schicht):\nhttps://dienstplan.bikehotel-freiburg.de/#offen";
+ window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank")};
 var PMX="";
 function pMa(){var h="";WN.forEach(function(n){h+='<button type="button" class="chip'+(PMX==n?" konf":"")+'" data-m="'+esc(n)+'">'+(PMX==n?esc(n)+" wirklich entfernen?":(istHM(n)?"🛠️ ":"")+esc(n)+" ×")+"</button>"});el("pmal").innerHTML=h}
 function pMaSave(tx){apiA("PUT","/admin/namen",{namen:WN,hm:HM}).then(function(j){if(!j.ok)throw 0;WN=j.namen;HM=j.hm||[];el("pmmsg").textContent=tx;pZeig()}).catch(function(){el("pmmsg").textContent="Speichern fehlgeschlagen. Bitte Seite neu laden."})}
@@ -329,7 +350,7 @@ el("pp").onclick=function(){PW.setDate(PW.getDate()-7);pZeig()};el("pn").onclick
 el("pgrid").onclick=function(e){var b=e.target.closest?e.target.closest(".chip"):null;if(!b)return;var d=b.getAttribute("data-d"),s=b.getAttribute("data-s"),n=b.getAttribute("data-n"),p=tagPlan(d),hn=b.getAttribute("data-h");if(hn)hmSetz(d,hn);else if(p[s]==n)p[s]="";else p[s]=n;pZeig();pAend()};
 el("pgrid").onchange=function(e){var x=e.target;if(!x.classList||!x.classList.contains("pand")||!x.value)return;if(x.getAttribute("data-h"))hmSetz(x.getAttribute("data-d"),x.value);else tagPlan(x.getAttribute("data-d"))[x.getAttribute("data-s")]=x.value;pZeig();pAend()};
 el("ppub").onclick=function(){var b=el("ppub");if(Date.now()-PPUB>5000){PPUB=Date.now();b.textContent="Wirklich? Nochmal tippen";setTimeout(function(){if(b.textContent.indexOf("Wirklich")==0)b.textContent="Veröffentlichen"},5000);return}
- PPUB=0;b.textContent="Veröffentlicht …";clearTimeout(PTIMER);apiA("PUT","/admin/plan",{tage:PL.tage}).then(function(){return apiA("POST","/admin/veroeffentlichen")}).then(function(j){if(!j.ok)throw 0;PVER={veroeffentlicht:j.veroeffentlicht};mische({tage:PL.tage});b.textContent="Veröffentlicht ✓";el("psave").textContent="Entwurf gespeichert ✓";zeige();setTimeout(function(){b.textContent="Veröffentlichen";pZeig()},2500)}).catch(function(){b.textContent="Fehlgeschlagen – nochmal"})};
+ PPUB=0;b.textContent="Veröffentlicht …";clearTimeout(PTIMER);apiA("GET","/admin/plan").then(function(g){var v=g&&g.veroeffentlicht;((v&&v.selbst)||[]).forEach(function(x){if(x.ts>PLTS&&PL.tage[x.d]&&!PL.tage[x.d][x.s])PL.tage[x.d][x.s]=x.n});return apiA("PUT","/admin/plan",{tage:PL.tage})}).then(function(){return apiA("POST","/admin/veroeffentlichen")}).then(function(j){if(!j.ok)throw 0;PVER={veroeffentlicht:j.veroeffentlicht,selbst:PVER&&PVER.selbst};PUB={tage:JSON.parse(JSON.stringify(PL.tage))};mische({tage:PL.tage});oKnopf();b.textContent="Veröffentlicht ✓";el("psave").textContent="Entwurf gespeichert ✓";zeige();setTimeout(function(){b.textContent="Veröffentlichen";pZeig()},2500)}).catch(function(){b.textContent="Fehlgeschlagen – nochmal"})};
 function b64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 function meld(t){document.getElementById("grid").innerHTML='<div class="day" style="grid-column:1/-1">'+t+"</div>"}
 if(location.protocol=="http:"){location.replace("https://"+location.host+location.pathname+location.hash)}
@@ -339,5 +360,5 @@ if(k)hx(k).then(function(h){TEAM=h});
 if(k&&location.hash)try{history.replaceState(null,"",location.pathname)}catch(e){}
 if(!k){meld("Weiter zur Anmeldung …");location.replace("https://bikehotel-freiburg.de/dienstplan/");return}
 meld("Dienstplan wird geladen …");
-fetch("daten.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){var d=b64(x.trim());return crypto.subtle.importKey("raw",b64(k),"AES-GCM",false,["decrypt"]).then(function(key){return crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(0,12)},key,d.slice(12))})}).then(function(buf){var o=JSON.parse(new TextDecoder().decode(buf));W=o.W;STAND=o.stand;return hx(k).then(function(h){TEAM=h;return api("GET","/plan")}).then(function(j){if(j&&j.plan)mische(j.plan)}).catch(function(){}).then(function(){start()})}).catch(function(){try{localStorage.removeItem("dp_k")}catch(e){}meld('Der Dienstplan konnte nicht geladen werden. Bitte <a href="https://bikehotel-freiburg.de/dienstplan/">hier neu anmelden</a>.')})})();
+fetch("daten.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){var d=b64(x.trim());return crypto.subtle.importKey("raw",b64(k),"AES-GCM",false,["decrypt"]).then(function(key){return crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(0,12)},key,d.slice(12))})}).then(function(buf){var o=JSON.parse(new TextDecoder().decode(buf));W=o.W;STAND=o.stand;return hx(k).then(function(h){TEAM=h;return api("GET","/plan")}).then(function(j){if(j&&j.plan){PUB=j.plan;mische(j.plan)}}).catch(function(){}).then(function(){start();oKnopf();if(OFFEN)oOpen()})}).catch(function(){try{localStorage.removeItem("dp_k")}catch(e){}meld('Der Dienstplan konnte nicht geladen werden. Bitte <a href="https://bikehotel-freiburg.de/dienstplan/">hier neu anmelden</a>.')})})();
 </script></body></html>
