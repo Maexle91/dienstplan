@@ -73,7 +73,7 @@ body.p .nav,body.p .me,body.p #liste,body.p #grid,body.p .unten,body.p .wisch{di
 .pfrei{font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:7px}
 .pinfo{font-size:13px;color:var(--mut);margin:0 0 10px}
 .pbar{max-width:1232px}
-.plbox{display:flex;gap:6px;max-width:320px;margin-top:10px}.plbox[hidden]{display:none}.chip[hidden]{display:none}
+.plbox{display:flex;gap:6px;max-width:320px;margin-top:10px}.plbox[hidden]{display:none}.chip[hidden]{display:none}.wzeit{margin-top:8px;max-width:280px}.wzeit[hidden]{display:none}
 .pbar #ppub{background:var(--acc);border-color:var(--acc);color:#fff}
 @media(max-width:980px){#planer{max-width:560px}}
 body.w .nav,body.w .me,body.w #liste,body.w #grid,body.w .unten,body.w .wisch{display:none!important}
@@ -160,6 +160,7 @@ function art(t){t=t.toLowerCase();
  if(t.indexOf("frühstück ab")==0)return["☕","rgba(141,110,99,.18)","2. Frühstück (ab 25)"];
  if(t.indexOf("frühstück")==0)return["☕","rgba(141,110,99,.18)","Frühstück"];
  if(t.indexOf("check")==0)return["🔑","rgba(249,168,37,.2)","Check-in"];
+ if(t.indexOf("hausmeister")==0)return["🛠️","rgba(120,144,156,.2)","Hausmeister"];
  if(t.indexOf("urlaub")==0)return["🏖️","rgba(0,172,193,.16)","Urlaub"];
  return["•","rgba(128,128,128,.15)",null]}
 function kwNr(iso){var d=new Date(iso+"T12:00:00");var t=new Date(d);t.setDate(d.getDate()+3-((d.getDay()+6)%7));var j=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-j)/864e5-3+((j.getDay()+6)%7))/7)}
@@ -171,7 +172,7 @@ function zeige(){
  document.getElementById("kw").textContent="KW "+kwNr(w[0].d);
  document.getElementById("range").textContent=kurz(w[0].d)+" – "+kurz(w[w.length-1].d)+w[w.length-1].d.slice(0,4);
  document.getElementById("prev").disabled=idx<=0;document.getElementById("next").disabled=idx>=W.length-1;
- var titel=[];w.forEach(function(k){k.z.forEach(function(z){if((z[1]||z[0].toLowerCase().indexOf("frühstück ab")==0)&&titel.indexOf(z[0])<0)titel.push(z[0])})});
+ var titel=[];w.forEach(function(k){k.z.forEach(function(z){if(z[0].toLowerCase().indexOf("hausmeister")!=0&&(z[1]||z[0].toLowerCase().indexOf("frühstück ab")==0)&&titel.indexOf(z[0])<0)titel.push(z[0])})});
  var h="";
  w.forEach(function(k){
   var d=new Date(k.d+"T12:00:00"),heute=k.d==T,alt=k.d<T;
@@ -181,7 +182,7 @@ function zeige(){
   titel.forEach(function(t){var a=art(t),v=map[t]||"";var tl=t.toLowerCase(),cl=tl.indexOf("frühstück ab")==0?" r-f2":tl.indexOf("frühstück")==0?" r-f1":tl.indexOf("erreichbar")==0?" r-er":tl.indexOf("check")==0?" r-ci":"";var zweite=t.toLowerCase().indexOf("frühstück ab")==0;
    var txt=v?"<b>"+esc(v).replace(/, /g,"<br>")+"</b>":(zweite&&k.p>=25&&!alt?'<b class="offen">noch offen</b>':'<b class="leer">–</b>');
    h+='<div class="row'+cl+(WER&&hat(v,WER)?" ich":"")+'"><div class="ic" style="background:'+a[1]+'">'+a[0]+'</div><div class="tx"><small>'+esc(a[2]||t)+"</small>"+txt+"</div></div>"});
-  h+="</div>";k.i.forEach(function(x){h+='<div class="info">ℹ️ '+esc(x)+"</div>"});
+  h+="</div>";k.z.forEach(function(z){if(z[1]&&z[0].toLowerCase().indexOf("hausmeister")==0)h+='<div class="info">🛠️ Hausmeister: '+esc(z[1])+"</div>"});k.i.forEach(function(x){h+='<div class="info">ℹ️ '+esc(x)+"</div>"});
   h+="</div>"});
  document.getElementById("grid").innerHTML=h;
  document.getElementById("fuss").textContent="Zuletzt geändert: "+STAND+" Uhr · wird automatisch aus dem Dienstplan aktualisiert · 🥐 = erwartete Frühstückspersonen, ab 25 kommt die zweite Frühstücksschicht";
@@ -209,6 +210,11 @@ function ics(){var z=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Bikehotel Freib
 function start(){var s=document.getElementById("wer");namen().forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n;s.appendChild(o)});try{WER=localStorage.getItem("dp_wer")||""}catch(e){}if([].some.call(s.options,function(o){return o.value==WER}))s.value=WER;else WER="";s.onchange=function(){WER=s.value;try{localStorage.setItem("dp_wer",WER)}catch(e){}liste();zeige()};idx=aktuelle();liste();zeige()}
 var API="https://dienstplan-api.round-smoke-0890.workers.dev",TEAM="",WN=[],WU=null,WNAME="",WMON=null,WDIRTY=false;
 var SCH=[["f1","Frühstück"],["f2","2. Frühstück"],["ci","Check-in"],["er","Erreichbar"]];
+var HM=["Errol","Pavlo","Nolan","Andi"],SCHH=[["hv","Vormittags"],["hn","Nachmittags"]];
+function istHM(n){return HM.indexOf(n)>=0}
+function hmText(w){var s=w&&w.s||[],a=[];if(s.indexOf("hv")>=0)a.push("vorm.");if(s.indexOf("hn")>=0)a.push("nachm.");return a.join(" + ")+(w&&w.zeit?(a.length?" ":"")+w.zeit:"")}
+function hmSetz(d,n){var p=tagPlan(d),a=p.hm||[],i=-1;a.forEach(function(x,j){if(x.n==n)i=j});if(i>=0)a.splice(i,1);else{var w=PWU[n];a.push({n:n,t:hmText(w&&w.tage?w.tage[d]:null)})}p.hm=a}
+function hmFrisch(){var c=false;Object.keys(PL.tage).forEach(function(d){(PL.tage[d].hm||[]).forEach(function(x){var w=PWU[x.n],t=w&&w.tage&&w.tage[d]&&(w.tage[d].s||[]).length?hmText(w.tage[d]):x.t;if(t!=x.t){x.t=t;c=true}})});if(c)pAend()}
 var MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 function hx(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
 function api(m,p,body){return fetch(API+p,{method:m,headers:{"Content-Type":"application/json","X-Team":TEAM},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json()})}
@@ -222,7 +228,7 @@ function wName(){var v=el("wname").value.trim().toLowerCase(),n=null;WN.forEach(
 function wKnopf(t){el("wsp").textContent=t||(WDIRTY?"Speichern":"Gespeichert ✓");el("wsp").disabled=!WDIRTY}
 function wAend(){WDIRTY=true;wKnopf()}
 function wTage(){var y=WMON.getFullYear(),m=WMON.getMonth(),h="",d=new Date(y,m,1,12);el("wmt").textContent=MON[m]+" "+y;el("wmp").disabled=(y==jetzt.getFullYear()&&m==jetzt.getMonth());
- while(d.getMonth()==m){var s=isoD(d);if(s>=T){var w=WU.tage[s]||{s:[]},we=d.getDay()==0||d.getDay()==6;h+='<div class="wd'+(we?" we":"")+'"><div class="wdt"><b>'+WT[d.getDay()]+"</b> "+kurz(s)+'</div><div class="wch">';SCH.forEach(function(x){h+='<button type="button" class="chip'+((w.s||[]).indexOf(x[0])>=0?" on":"")+'" data-d="'+s+'" data-s="'+x[0]+'">'+x[1]+"</button>"});h+='<button type="button" class="chip frei'+(w.frei?" on":"")+'" data-d="'+s+'" data-s="frei">frei</button></div></div>'}d.setDate(d.getDate()+1)}
+ while(d.getMonth()==m){var s=isoD(d);if(s>=T){var w=WU.tage[s]||{s:[]},we=d.getDay()==0||d.getDay()==6;h+='<div class="wd'+(we?" we":"")+'"><div class="wdt"><b>'+WT[d.getDay()]+"</b> "+kurz(s)+'</div><div class="wch">';(istHM(WNAME)?SCHH:SCH).forEach(function(x){h+='<button type="button" class="chip'+((w.s||[]).indexOf(x[0])>=0?" on":"")+'" data-d="'+s+'" data-s="'+x[0]+'">'+x[1]+"</button>"});h+='<button type="button" class="chip frei'+(w.frei?" on":"")+'" data-d="'+s+'" data-s="frei">frei</button></div>'+(istHM(WNAME)?'<input class="win wzeit" data-d="'+s+'" maxlength="40" placeholder="Uhrzeit, z. B. 9–12 Uhr" value="'+esc(w.zeit||"")+'"'+((w.s||[]).length?"":" hidden")+">":"")+"</div>"}d.setDate(d.getDate()+1)}
  el("wtage").innerHTML=h||'<div class="range">Dieser Monat ist vorbei.</div>'}
 function wUrl(){var h="";WU.urlaub.forEach(function(u,i){h+='<div class="wu"><input type="date" class="win" data-i="'+i+'" data-f="von" value="'+(u.von||"")+'"><span>bis</span><input type="date" class="win" data-i="'+i+'" data-f="bis" value="'+(u.bis||"")+'"><button type="button" data-x="'+i+'" aria-label="Entfernen">×</button></div>'});el("wurl").innerHTML=h}
 function wSave(){var u=WU.urlaub.filter(function(x){return x.von&&x.bis&&x.von<=x.bis});var p=el("wpw").value;var body={name:WNAME,wunsch:{tage:WU.tage,proWoche:p===""?null:parseInt(p,10),urlaub:u,notiz:el("wnz").value}};wKnopf("Speichert …");el("wsp").disabled=true;
@@ -234,7 +240,8 @@ el("wmn").onclick=function(){WMON=new Date(WMON.getFullYear(),WMON.getMonth()+1,
 el("wtage").onclick=function(e){var b=e.target.closest?e.target.closest(".chip"):null;if(!b)return;var d=b.getAttribute("data-d"),s=b.getAttribute("data-s"),w=WU.tage[d]||{s:[]};if(!w.s)w.s=[];
  if(s=="frei"){w=w.frei?{s:[]}:{s:[],frei:true}}else{var i=w.s.indexOf(s);if(i>=0)w.s.splice(i,1);else w.s.push(s);delete w.frei}
  if(w.frei||w.s.length)WU.tage[d]=w;else delete WU.tage[d];
- var row=b.parentNode;[].forEach.call(row.children,function(c){var k=c.getAttribute("data-s");c.classList.toggle("on",k=="frei"?!!w.frei:(w.s||[]).indexOf(k)>=0)});wAend()};
+ var row=b.parentNode;[].forEach.call(row.children,function(c){var k=c.getAttribute("data-s");c.classList.toggle("on",k=="frei"?!!w.frei:(w.s||[]).indexOf(k)>=0)});var zi=row.parentNode.querySelector(".wzeit");if(zi){zi.hidden=!(w.s||[]).length;if(zi.hidden)zi.value="";else if(zi.value)w.zeit=zi.value}wAend()};
+el("wtage").oninput=function(e){var x=e.target;if(!x.classList||!x.classList.contains("wzeit"))return;var w=WU.tage[x.getAttribute("data-d")];if(w){w.zeit=x.value;wAend()}};
 el("wua").onclick=function(){WU.urlaub.push({von:"",bis:""});wUrl();wAend()};
 el("wurl").onclick=function(e){var x=e.target.getAttribute("data-x");if(x!==null){WU.urlaub.splice(parseInt(x,10),1);wUrl();wAend()}};
 el("wurl").onchange=function(e){var i=e.target.getAttribute("data-i");if(i!==null){WU.urlaub[parseInt(i,10)][e.target.getAttribute("data-f")]=e.target.value;wAend()}};
@@ -248,6 +255,7 @@ function tagIn(d){var r=null;W.forEach(function(w){w.forEach(function(k){if(k.d=
 function mische(plan){if(!plan||!plan.tage)return;Object.keys(plan.tage).sort().forEach(function(d){var p=plan.tage[d],k=tagIn(d);
  if(!k){var mo=montag(new Date(d+"T12:00:00")),wk=[];for(var i=0;i<7;i++){var x=new Date(mo);x.setDate(mo.getDate()+i);wk.push({d:isoD(x),z:[],i:[]})}W.push(wk);W.sort(function(a,b){return a[0].d<b[0].d?-1:1});k=tagIn(d)}
  ["er","f1","f2","ci"].forEach(function(s){if(!(s in p))return;var row=null;k.z.forEach(function(z){if(skey(z[0])==s)row=z});if(row)row[1]=p[s]||"";else k.z.push([STITEL[s],p[s]||""])});
+ if(p.hm){var ht=p.hm.map(function(x){return x.n+(x.t?" ("+x.t+")":"")}).join(", "),hr=null;k.z.forEach(function(z){if(z[0].toLowerCase().indexOf("hausmeister")==0)hr=z});if(hr)hr[1]=ht;else if(ht)k.z.push(["Hausmeister",ht])}
  k.z.sort(function(a,b){var o=["er","f1","f2","ci"],x=o.indexOf(skey(a[0])),y=o.indexOf(skey(b[0]));return(x<0?9:x)-(y<0?9:y)})})}
 function ausExcel(d){var k=tagIn(d),e={};if(!k)return e;k.z.forEach(function(z){var s=skey(z[0]);if(s&&z[1])e[s]=teile(z[1])[0].split(" ")[0]});return e}
 function tagPlan(d){if(!PL.tage[d])PL.tage[d]=ausExcel(d);return PL.tage[d]}
@@ -255,7 +263,7 @@ function imUrlaub(n,d){var w=PWU[n];return !!(w&&(w.urlaub||[]).some(function(u)
 function istFrei(n,d){var w=PWU[n];return !!(w&&w.tage&&w.tage[d]&&w.tage[d].frei)}
 function pOpen(){document.body.classList.add("p");el("planer").hidden=false;window.scrollTo(0,0);el("pinfo").textContent="Lade Bewerbungen …";
  var a=WN.length?Promise.resolve():api("GET","/namen").then(function(j){WN=j.namen||[]});
- Promise.all([a,apiA("GET","/admin/wuensche"),apiA("GET","/admin/plan")]).then(function(r){if(!r[1].ok){ADM="";try{localStorage.removeItem("dp_admin")}catch(e){}pClose();el("plbox").hidden=false;el("plmsg").textContent="Bitte neu anmelden.";return}PWU=r[1].wuensche||{};PL=r[2].entwurf||{tage:{}};if(!PL.tage)PL.tage={};PVER=r[2].veroeffentlicht;if(!PW)PW=montag(jetzt);pZeig()}).catch(function(){el("pinfo").textContent="Die Planung konnte nicht geladen werden."})}
+ Promise.all([a,apiA("GET","/admin/wuensche"),apiA("GET","/admin/plan")]).then(function(r){if(!r[1].ok){ADM="";try{localStorage.removeItem("dp_admin")}catch(e){}pClose();el("plbox").hidden=false;el("plmsg").textContent="Bitte neu anmelden.";return}PWU=r[1].wuensche||{};PL=r[2].entwurf||{tage:{}};if(!PL.tage)PL.tage={};PVER=r[2].veroeffentlicht;if(!PW)PW=montag(jetzt);hmFrisch();pZeig()}).catch(function(){el("pinfo").textContent="Die Planung konnte nicht geladen werden."})}
 function pClose(){document.body.classList.remove("p");el("planer").hidden=true;window.scrollTo(0,0)}
 function pZeig(){var tage=[],i;for(i=0;i<7;i++){var x=new Date(PW);x.setDate(PW.getDate()+i);tage.push(isoD(x))}
  el("pkw").textContent="Planung KW "+kwNr(tage[0]);el("prange").textContent=kurz(tage[0])+" – "+kurz(tage[6])+tage[6].slice(0,4);
@@ -266,13 +274,17 @@ function pZeig(){var tage=[],i;for(i=0;i<7;i++){var x=new Date(PW);x.setDate(PW.
    var alle=bew.slice();if(zu&&alle.indexOf(zu)<0)alle.push(zu);
    alle.forEach(function(n){var konf=istFrei(n,d)||imUrlaub(n,d);h+='<button type="button" class="chip'+(zu==n?" on":"")+(konf?" konf":"")+'" data-d="'+d+'" data-s="'+s[0]+'" data-n="'+esc(n)+'">'+esc(n)+(bew.indexOf(n)<0?" *":"")+"</button>"});
    h+='<select class="pand" data-d="'+d+'" data-s="'+s[0]+'"><option value="">'+(bew.length?"+ andere":"keine Bewerbung – wählen")+"</option>";
-   WN.forEach(function(n){if(alle.indexOf(n)<0)h+='<option value="'+esc(n)+'">'+esc(n)+(imUrlaub(n,d)?" (Urlaub)":istFrei(n,d)?" (frei gewünscht)":"")+"</option>"});
+   WN.forEach(function(n){if(alle.indexOf(n)<0&&!istHM(n))h+='<option value="'+esc(n)+'">'+esc(n)+(imUrlaub(n,d)?" (Urlaub)":istFrei(n,d)?" (frei gewünscht)":"")+"</option>"});
    h+="</select></div></div>"});
+  var hb=HM.filter(function(n){var w=PWU[n];return w&&w.tage&&w.tage[d]&&(w.tage[d].s||[]).length&&!w.tage[d].frei}),hz=p.hm||[],ha=hb.slice();hz.forEach(function(x){if(ha.indexOf(x.n)<0)ha.push(x.n)});
+  h+='<div class="ps"><small>Hausmeister</small><div class="wch">';
+  ha.forEach(function(n){var on=hz.some(function(x){return x.n==n}),tx=hmText(PWU[n]&&PWU[n].tage?PWU[n].tage[d]:null),konf=istFrei(n,d)||imUrlaub(n,d);h+='<button type="button" class="chip'+(on?" on":"")+(konf?" konf":"")+'" data-d="'+d+'" data-h="'+esc(n)+'">'+esc(n+(tx?" · "+tx:""))+"</button>"});
+  h+='<select class="pand" data-d="'+d+'" data-h="1"><option value="">'+(ha.length?"+ weiterer":"niemand eingetragen – wählen")+"</option>";HM.forEach(function(n){if(ha.indexOf(n)<0)h+='<option value="'+esc(n)+'">'+esc(n)+"</option>"});h+="</select></div></div>";
   var fr=WN.filter(function(n){return istFrei(n,d)}),ur=WN.filter(function(n){return imUrlaub(n,d)});
   if(fr.length||ur.length)h+='<div class="pfrei">'+(fr.length?"frei gewünscht: "+esc(fr.join(", ")):"")+(fr.length&&ur.length?"<br>":"")+(ur.length?"Urlaubswunsch: "+esc(ur.join(", ")):"")+"</div>";
   h+="</div>"});
  el("pgrid").innerHTML=h;el("pundo").hidden=!(PUNDO&&PUNDO.w==tage[0]);
- var z="";WN.forEach(function(n){var g=0;tage.forEach(function(d){var p=PL.tage[d]||{};if(p.f1==n||p.f2==n||p.ci==n)g++});var w=PWU[n],wu=w&&w.proWoche!=null?w.proWoche:null;if(!g&&wu==null&&!w)return;
+ var z="";WN.forEach(function(n){var g=0;tage.forEach(function(d){var p=PL.tage[d]||{};if(p.f1==n||p.f2==n||p.ci==n||(p.hm||[]).some(function(x){return x.n==n}))g++});var w=PWU[n],wu=w&&w.proWoche!=null?w.proWoche:null;if(!g&&wu==null&&!w)return;
   z+='<span class="pill'+(wu!=null&&g==wu?" ok":wu!=null&&g>wu?" viel":"")+'"><b>'+esc(n)+"</b> "+g+(wu!=null?" von "+wu:"")+(w&&w.notiz?" 💬":"")+"</span>"});
  el("pzahl").innerHTML=z||'<span class="range">Für diese Woche gibt es noch keine Bewerbungen.</span>';
  var nz=[];WN.forEach(function(n){var w=PWU[n];if(w&&w.notiz)nz.push(n+": "+w.notiz)});if(nz.length)el("pzahl").innerHTML+='<div class="range" style="flex-basis:100%">'+esc(nz.join(" · "))+"</div>"}
@@ -295,6 +307,7 @@ function pVorschlag(){var tage=pWoche(),alt={},sl=[],n=0;
   bk.sort(function(a,b){if(er==2){var x=(PL.tage[d].ci==a?0:1)-(PL.tage[d].ci==b?0:1);return x||anz(a,1)-anz(b,1)}return (er==1?ex(b,d)-ex(a,d):0)||rest(b)-rest(a)||breite(a)-breite(b)});
   PL.tage[d][s]=bk[0];sl.splice(best,1);n++}}
  fuell(0);fuell(1);fuell(2);
+ tage.forEach(function(d){var p=PL.tage[d];if(p.hm&&p.hm.length)return;HM.forEach(function(x){var w=PWU[x];if(w&&w.tage&&w.tage[d]&&(w.tage[d].s||[]).length&&!w.tage[d].frei&&!imUrlaub(x,d)){hmSetz(d,x);n++}})});
  var offen=sl.filter(function(x){return x[1]!="f2"}).length;
  if(n){PUNDO={w:tage[0],tage:alt};pAend()}pZeig();
  el("pinfo").textContent=n?"Vorschlag: "+n+" Schichten vergeben"+(offen?", "+offen+" noch offen (keine passende Bewerbung)":"")+". Du kannst jede Schicht antippen und ändern.":"Kein Vorschlag möglich: "+(offen?"für die freien Schichten gibt es keine passende Bewerbung.":"alle Schichten sind bereits vergeben.")}
@@ -306,8 +319,8 @@ function plogin(){var p=el("plpw").value;if(!p)return;el("plmsg").textContent="P
 el("plog").onclick=function(e){e.preventDefault();if(ADM){pOpen();return}el("plbox").hidden=!el("plbox").hidden;if(!el("plbox").hidden)el("plpw").focus()};
 el("pzu").onclick=pClose;el("plgo").onclick=plogin;el("plpw").onkeydown=function(e){if(e.key=="Enter")plogin()};
 el("pp").onclick=function(){PW.setDate(PW.getDate()-7);pZeig()};el("pn").onclick=function(){PW.setDate(PW.getDate()+7);pZeig()};
-el("pgrid").onclick=function(e){var b=e.target.closest?e.target.closest(".chip"):null;if(!b)return;var d=b.getAttribute("data-d"),s=b.getAttribute("data-s"),n=b.getAttribute("data-n"),p=tagPlan(d);if(p[s]==n)p[s]="";else p[s]=n;pZeig();pAend()};
-el("pgrid").onchange=function(e){var x=e.target;if(!x.classList||!x.classList.contains("pand")||!x.value)return;tagPlan(x.getAttribute("data-d"))[x.getAttribute("data-s")]=x.value;pZeig();pAend()};
+el("pgrid").onclick=function(e){var b=e.target.closest?e.target.closest(".chip"):null;if(!b)return;var d=b.getAttribute("data-d"),s=b.getAttribute("data-s"),n=b.getAttribute("data-n"),p=tagPlan(d),hn=b.getAttribute("data-h");if(hn)hmSetz(d,hn);else if(p[s]==n)p[s]="";else p[s]=n;pZeig();pAend()};
+el("pgrid").onchange=function(e){var x=e.target;if(!x.classList||!x.classList.contains("pand")||!x.value)return;if(x.getAttribute("data-h"))hmSetz(x.getAttribute("data-d"),x.value);else tagPlan(x.getAttribute("data-d"))[x.getAttribute("data-s")]=x.value;pZeig();pAend()};
 el("ppub").onclick=function(){var b=el("ppub");if(Date.now()-PPUB>5000){PPUB=Date.now();b.textContent="Wirklich? Nochmal tippen";setTimeout(function(){if(b.textContent.indexOf("Wirklich")==0)b.textContent="Veröffentlichen"},5000);return}
  PPUB=0;b.textContent="Veröffentlicht …";clearTimeout(PTIMER);apiA("PUT","/admin/plan",{tage:PL.tage}).then(function(){return apiA("POST","/admin/veroeffentlichen")}).then(function(j){if(!j.ok)throw 0;PVER={veroeffentlicht:j.veroeffentlicht};mische({tage:PL.tage});b.textContent="Veröffentlicht ✓";el("psave").textContent="Entwurf gespeichert ✓";zeige();setTimeout(function(){b.textContent="Veröffentlichen";pZeig()},2500)}).catch(function(){b.textContent="Fehlgeschlagen – nochmal"})};
 function b64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
