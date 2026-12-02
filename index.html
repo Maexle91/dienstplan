@@ -60,12 +60,13 @@ footer{max-width:1232px;margin:14px auto 34px;padding:0 16px;color:var(--mut);fo
 <div class="me"><label for="wer">Meine Schichten:</label><select id="wer"><option value="">Alle anzeigen</option></select></div>
 <div id="liste"></div>
 <div class="grid" id="grid"></div>
-<footer id="fuss"></footer>
+<footer><div id="fuss"></div><div style="margin-top:8px">© <span id="jahr"></span> Max Haufe · Bikehotel Freiburg</div></footer>
 <script>
 var W=[],STAND="";
 var WT=["So","Mo","Di","Mi","Do","Fr","Sa"];
 function pad(n){return(n<10?"0":"")+n}
 var jetzt=new Date(),T=jetzt.getFullYear()+"-"+pad(jetzt.getMonth()+1)+"-"+pad(jetzt.getDate());
+document.getElementById("jahr").textContent=jetzt.getFullYear();
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function art(t){t=t.toLowerCase();
  if(t.indexOf("erreichbar")==0)return["📞","rgba(30,136,229,.16)","Erreichbar"];
