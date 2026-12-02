@@ -220,7 +220,7 @@ var ZDEF={f1:"Mo–Fr ca. 6:30–10:30, Sa & So ca. 7–11",f2:"ca. 8:30–10:30
 function zeiten(){var z=ST.zeiten;return z&&Object.keys(z).length?z:ZDEF}
 function zeitLeg(){var z=zeiten(),l=[];[["f1","Frühstück"],["f2","2. Frühstück"],["ci","Check-in"],["er","Erreichbar"]].forEach(function(x){if(z[x[0]])l.push(x[1]+" "+z[x[0]])});return (l.length?" · Zeiten der Schichten: "+l.join(" · "):"")+(z.gast?" · Frühstück für Gäste: "+z.gast:"")}
 var NOT={},ST={geb:{},dauer:[],muell:[]},NX="",ND="",NART="info";
-function tagNotiz(k){var d=k.d,dt=new Date(d+"T12:00:00"),h="";
+function tagNotiz(k){var d=k.d,dt=new Date(d+"T12:00:00"),h="";var gk=pad(dt.getDate())+"."+pad(dt.getMonth()+1)+".",gn=Object.keys(ST.geb||{}).filter(function(n){return ST.geb[n]==gk});if(gn.length)h+='<div class="info">🎂 Geburtstag: '+esc(gn.join(", "))+"</div>";
  (ST.dauer||[]).forEach(function(x){if(x.wt!=dt.getDay()||k.i.some(function(y){return y.indexOf(x.text)>=0})||(NOT[d]||[]).some(function(y){return y.art=="aus"&&y.text==x.text}))return;h+='<div class="info nz" data-d="'+d+'" data-aus="'+esc(x.text)+'">ℹ️ '+esc(x.text)+(NX==d+"|"+x.text?' <b class="offen">Nur an diesem Tag ausblenden?</b>':"")+"</div>"});
  (ST.muell||[]).forEach(function(x){if(x.d==d&&!k.i.some(function(y){return y.indexOf(x.text)>=0}))h+='<div class="info">🗑️ '+esc(x.text)+"</div>"});
  (NOT[d]||[]).forEach(function(x){if(x.art=="aus")return;var tx=x.art=="ext"?"🥐 Extern: "+x.pax+" Pers. – "+x.wer+(x.tel?", Tel. "+x.tel:"")+(x.text?" – "+x.text:""):x.art=="termin"?"📅 "+[x.zeit,x.wer,x.mit?"mit "+x.mit:"",x.text?"– "+x.text:""].filter(Boolean).join(" "):"ℹ️ "+x.text;h+='<div class="info nz" data-d="'+d+'" data-id="'+esc(x.id)+'">'+esc(tx)+(NX==x.id?' <b class="offen">Löschen?</b>':"")+"</div>"});
