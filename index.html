@@ -10,6 +10,7 @@ header{background:radial-gradient(460px 170px at 6% -45%,rgba(46,158,98,.5),tran
 body:not(.lo){background:radial-gradient(1000px 460px at 0 0,rgba(46,158,98,.07),transparent 70%) no-repeat,var(--bg)}
 @media(min-width:1500px){body:not(.lo){zoom:1.1}}
 html{overflow-x:clip}.day{overflow-wrap:anywhere}@media(min-width:981px){.day{max-height:max(420px,calc(85vh - 200px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
+.day .pax{text-align:right;line-height:1.25}.pxe{display:block}
 header p.gs{font-size:13px;opacity:.88}#gru{max-width:1232px;margin:20px auto 0;padding:0 16px}#gru:empty,body.lo #gru{display:none}#gru b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1}#gru span{display:block;margin-top:5px;color:var(--mut);font-size:14px}
 header div{max-width:1200px;margin:0 auto}
 .hd{display:flex;align-items:center;gap:16px}.logo{cursor:pointer;height:42px;width:auto;background:#fff;border-radius:12px;padding:4px 8px;box-sizing:border-box}header h1{margin:0;font-size:18px;letter-spacing:.01em;font-weight:700}
@@ -234,7 +235,7 @@ function zeige(){
  w.forEach(function(k){
   var d=new Date(k.d+"T12:00:00"),heute=k.d==T,alt=k.d<T,weg=alt&&!ALTZ&&altN(w)>0;
   h+='<div class="day'+(heute?" heute":"")+(alt?" alt":"")+(weg?" weg":"")+'"'+(heute?' id="tagheute"':"")+'><div class="dh"><b>'+WT[d.getDay()]+" <span>"+kurz(k.d)+"</span></b>"+(heute?'<span class="badge">Heute</span>':"")+(ST.planBis&&k.d>ST.planBis?'<span class="badge" style="background:none;border:1px solid var(--line);color:var(--mut)">noch in Planung</span>':"")+"</div>";
-  var xp=0;(NOT[k.d]||[]).forEach(function(x){if(x.art=="ext")xp+=x.pax||0});if(k.p!=null||xp)h+='<div class="pax'+((k.p||0)+xp>=25?" voll":"")+'" title="Erwartete Frühstücke (≈ = Vorschau)">🥐 '+(k.p!=null?(k.d>T?"≈ ":"")+k.p:"")+(xp?(k.p!=null?" + ":"")+xp+" ext.":"")+"</div>";else if(w.some(function(q){return q.p!=null||(NOT[q.d]||[]).some(function(x){return x.art=="ext"})}))h+='<div class="pax">&nbsp;</div>';
+  var xp=0;(NOT[k.d]||[]).forEach(function(x){if(x.art=="ext")xp+=x.pax||0});if(k.p!=null||xp)h+='<div class="pax'+((k.p||0)+xp>=25?" voll":"")+'" title="Erwartete Frühstücke (≈ = Vorschau)">🥐 '+(k.p!=null?(k.d>T?"≈ ":"")+k.p:"")+(xp?(k.p!=null?'<span class="pxe">+ '+xp+" ext.</span>":xp+" ext."):"")+"</div>";else if(w.some(function(q){return q.p!=null||(NOT[q.d]||[]).some(function(x){return x.art=="ext"})}))h+='<div class="pax">&nbsp;</div>';
   var map={};k.z.forEach(function(z){map[z[0]]=z[1]});h+='<div class="rows">';
   titel.forEach(function(t){var a=art(t),v=map[t]||"";var tl=t.toLowerCase(),cl=tl.indexOf("frühstück ab")==0?" r-f2":tl.indexOf("frühstück")==0?" r-f1":tl.indexOf("erreichbar")==0?" r-er":tl.indexOf("check")==0?" r-ci":"";var zweite=t.toLowerCase().indexOf("frühstück ab")==0;
    var nach=!!(ST.planBis&&k.d>ST.planBis),pubT=PUB&&PUB.tage&&!nach&&(PUB.tage[k.d]||ST.planBis);var txt=v?"<b>"+esc(v).replace(/, /g,"<br>")+"</b>":(!alt&&!nach&&((zweite&&f2N(k))||((cl==" r-f1"||cl==" r-ci")&&pubT))?'<b class="offen" role="button" tabindex="0" title="Zu den offenen Schichten" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px" onclick="offKlick()">noch offen ›</b>':'<b class="leer">–</b>');
