@@ -8,7 +8,7 @@
 body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:radial-gradient(460px 170px at 6% -45%,rgba(46,158,98,.5),transparent 72%),radial-gradient(380px 150px at 94% 165%,rgba(205,145,40,.3),transparent 72%),#0b1411;color:#fff;padding:12px 20px;box-shadow:0 6px 18px rgba(0,0,0,.16)}
 body:not(.lo){background:radial-gradient(1000px 460px at 0 0,rgba(46,158,98,.07),transparent 70%) no-repeat,var(--bg)}
-#gru{max-width:1232px;margin:20px auto 0;padding:0 16px}#gru:empty,body.lo #gru{display:none}#gru b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1}#gru span{display:block;margin-top:5px;color:var(--mut);font-size:14px}
+header p.gs{font-size:13px;opacity:.88}#gru{max-width:1232px;margin:20px auto 0;padding:0 16px}#gru:empty,body.lo #gru{display:none}#gru b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1}#gru span{display:block;margin-top:5px;color:var(--mut);font-size:14px}
 header div{max-width:1200px;margin:0 auto}
 .hd{display:flex;align-items:center;gap:16px}.logo{cursor:pointer;height:42px;width:auto;background:#fff;border-radius:12px;padding:4px 8px;box-sizing:border-box}header h1{margin:0;font-size:18px;letter-spacing:.01em;font-weight:700}
 header p{margin:1px 0 0;font-size:12px;opacity:.7;letter-spacing:.02em}
@@ -40,7 +40,7 @@ header p{margin:1px 0 0;font-size:12px;opacity:.7;letter-spacing:.02em}
 .me{max-width:1232px;margin:10px auto 0;padding:0 16px;display:flex;gap:8px;align-items:center}
 .me select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;padding:0 12px;min-width:220px}
 .me label{font-size:13px;color:var(--mut)}
-#liste{max-width:1232px;margin:12px auto 0;padding:0 16px}
+#liste{max-width:1232px;margin:34px auto 0;padding:0 16px}
 .lk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .lk h2{margin:0 0 8px;font-size:17px}
 .lk .sum{color:var(--mut);font-size:13px;margin-bottom:8px}
@@ -154,8 +154,7 @@ body.lo #ibg .nbox>div.range:last-of-type{margin-top:18px!important}
 @media(max-width:820px){body.lo #ibg{flex-direction:column}body.lo #iside{flex:none;padding:34px 24px 30px}body.lo #iside img{height:92px;border-radius:18px;padding:10px 16px}body.lo #iside .gr{margin-top:20px}body.lo #iside .ti{font-size:36px}body.lo #iside .su{font-size:15px;margin-top:6px}body.lo #iside .da{margin-top:12px}body.lo #ibg .nbox{flex:1;justify-content:flex-start;padding:28px 22px 40px}}
 @media(prefers-reduced-motion:reduce){body.lo #iside::before,body.lo #iside::after,body.lo #iside .ip,body.lo #iside .iw,body.lo #ibg .nbox{animation:none!important}body.lo #iside .ip{display:none}}
 </style></head><body>
-<header><div class="hd"><img src="https://bikehotel-freiburg.de/wp-content/uploads/sites/8/2022/05/Bikehotel-Freiburg-Merzhausen-Schwarzwald-Logo.png" alt="Bikehotel Freiburg" class="logo" onerror="this.style.display='none'"><span style="display:block"><h1>Dienstplan <span id="sais" class="hop" style="letter-spacing:0"></span></h1><p>Bikehotel Freiburg</p></span><div id="ifuss" class="konto"></div></div></header>
-<div id="gru"></div>
+<header><div class="hd"><img src="https://bikehotel-freiburg.de/wp-content/uploads/sites/8/2022/05/Bikehotel-Freiburg-Merzhausen-Schwarzwald-Logo.png" alt="Bikehotel Freiburg" class="logo" onerror="this.style.display='none'"><span style="display:block"><h1><span id="grt">Dienstplan</span> <span id="sais" class="hop" style="letter-spacing:0"></span></h1><p id="grs">Bikehotel Freiburg</p></span><div id="ifuss" class="konto"></div></div></header>
 <div class="nav"><button id="prev" aria-label="Vorige Woche">&#8249;</button><div class="title"><div class="kw" id="kw"></div><div class="range" id="range"></div></div><button class="heutebtn" id="heute">Heute</button><button id="next" aria-label="Nächste Woche">&#8250;</button></div>
 <div class="me"><label for="wer">Meine Schichten:</label><select id="wer"><option value="">Alle anzeigen</option></select><button id="zbtn" class="wopen" type="button" hidden>⏱️ Zeiterfassung</button><button id="wbtn" class="wopen" type="button" style="margin-left:0">🤩 Wunschschichten</button><button id="drk" class="wopen" type="button" style="margin-left:0;background:var(--brand)">🖨️ Drucken</button><button id="obtn" class="wopen" type="button" hidden style="margin-left:0;background:var(--brand)">📋 Offene Schichten</button><button id="pbtn" class="wopen" type="button" hidden style="margin-left:0;background:var(--brand)">🗂️ Planung</button><button id="tsbtn" class="wopen" type="button" hidden style="margin-left:0;background:var(--brand)">🔁 Schicht abgeben</button></div>
 
@@ -256,12 +255,12 @@ var WER="",ALTZ=false;function altN(w){return w.some(function(q){return q.d==T})
 function teile(v){return String(v||"").split(/\s*(?:,|\/|\+|&| und )\s*/).map(function(x){return x.trim()}).filter(Boolean)}
 function hat(v,n){return teile(v).some(function(x){return x.split(" ")[0].toLowerCase()==n.toLowerCase()})}
 function namen(){var s={};W.forEach(function(w){w.forEach(function(k){k.z.forEach(function(z){if(z[0].toLowerCase().indexOf("urlaub")==0)return;teile(z[1]).forEach(function(x){if(/^[A-ZÄÖÜ][a-zäöüßé-]+$/.test(x))s[x]=1})})})});return Object.keys(s).sort(function(a,b){return a.localeCompare(b,"de")})}
-function gruss(){var a=document.querySelector("#iside img"),b=document.querySelector("img.logo");if(a&&b&&b.src!==a.src)b.src=a.src;var e=document.getElementById("gru");if(!e)return;if(!ICHN){e.innerHTML="";return}
+function gruss(){var a=document.querySelector("#iside img"),b=document.querySelector("img.logo");if(a&&b&&b.src!==a.src)b.src=a.src;var e=document.getElementById("grt"),u=document.getElementById("grs");if(!e||!u)return;if(!ICHN){e.textContent="Dienstplan";u.textContent="Bikehotel Freiburg";u.className="";return}
  var s=new Date().getHours(),g=s>=5&&s<10?"Moin, ":s>=10&&s<14?"Mahlzeit, ":s>=14&&s<18?"Hey, ":s>=18&&s<22?"N'Abend, ":"Noch wach, ",z=s>=14&&s<18?"!":s>=22||s<5?"?":".",nx=null;
  W.forEach(function(w){w.forEach(function(k){if(nx||k.d<T)return;var r=[];k.z.forEach(function(q){if(hat(q[1],ICHN)){var a=art(q[0]);r.push(a[0]+" "+esc(a[2]||q[0]))}});if(r.length)nx={d:k.d,r:r}})});
  var m=new Date(T+"T12:00:00");m.setDate(m.getDate()+1);var mo=m.getFullYear()+"-"+("0"+(m.getMonth()+1)).slice(-2)+"-"+("0"+m.getDate()).slice(-2),t="";
  if(nx){var x=nx.r.join(" · ");t=nx.d===T?"Heute: "+x:nx.d===mo?"Heute frei. Morgen: "+x:"Heute frei. Nächste Schicht "+tsTag(nx.d)+": "+x}
- e.innerHTML="<b>"+g+esc(ICHN)+z+"</b>"+(t?"<span>"+t+"</span>":"")}
+ e.textContent=g+ICHN+z;u.innerHTML=t||"Dienstplan";u.className=t?"gs":""}
 function liste(){try{gruss()}catch(e){}var el=document.getElementById("liste");if(!WER){el.innerHTML="";return}
  var h="",n=0;W.forEach(function(w){w.forEach(function(k){if(k.d<T)return;var r=[];k.z.forEach(function(z){if(hat(z[1],WER)){var a=art(z[0]);r.push(a[0]+" "+esc(a[2]||z[0]))}});if(!r.length)return;n++;var d=new Date(k.d+"T12:00:00");
   h+='<div class="le'+(k.d==T?" h":"")+'"><div class="dt">'+WT[d.getDay()]+" "+kurz(k.d)+(k.d==T?"<small>heute</small>":"")+"</div><div>"+r.join("<br>")+(k.i.length?'<div class="range">'+esc(k.i.join(" · "))+"</div>":"")+'</div><div class="wo">KW '+kwNr(k.d)+"</div></div>"})});
