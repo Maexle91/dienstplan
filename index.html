@@ -305,7 +305,7 @@ document.getElementById("heute").onclick=function(){idx=aktuelle();SPRUNG=true;z
 var SPRUNG=true;
 document.getElementById("prev2").onclick=function(){document.getElementById("prev").click()};
 document.getElementById("next2").onclick=function(){document.getElementById("next").click()};
-(function(){var x0=null,y0=null,g=document.getElementById("grid");g.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});g.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>55&&Math.abs(dx)>1.4*Math.abs(dy)){document.getElementById(dx<0?"next":"prev").click()}},{passive:true})})();
+(function(){var x0=null,y0=null,g=document.getElementById("grid");g.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});g.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>55&&Math.abs(dx)>1.4*Math.abs(dy)){if(typeof mAkt==="function"&&mAkt()&&MT==="plan")mGeh(dx<0?1:-1);else document.getElementById(dx<0?"next":"prev").click()}},{passive:true})})();
 document.addEventListener("keydown",function(e){if(e.key=="ArrowLeft")document.getElementById("prev").click();if(e.key=="ArrowRight")document.getElementById("next").click()});
 var WER="",ALTZ=false;function altN(w){return w.some(function(q){return q.d==T})?w.filter(function(q){return q.d<T}).length:0}
 function teile(v){return String(v||"").split(/\s*(?:,|\/|\+|&| und )\s*/).map(function(x){return x.trim()}).filter(Boolean)}
