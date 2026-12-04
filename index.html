@@ -397,7 +397,7 @@ function wSch(){return istHM(WNAME)?SCHH:nur2(WNAME)?SCH.filter(function(x){retu
 function weg(n,d){var e=ST.ende&&ST.ende[n];return !!(e&&d>e)}
 function erSetz(d,n){var p=tagPlan(d),l=teile(p.er||""),i=l.indexOf(n);if(i>=0)l.splice(i,1);else l.push(n);p.er=l.join(", ")}
 var ZDEF={f1:"Mo–Fr ca. 6:30–10:30, Sa & So ca. 7–11",f2:"ca. 8:30–10:30 Uhr",ci:"ca. 12–18 Uhr",er:"",gast:"Mo–Fr 7–9:30, Sa & So 7:30–10"};
-function zeiten(){var z=ST.zeiten;return z&&Object.keys(z).length?z:ZDEF}
+function zeiten(){var z=ST.zeiten||{},o={},k;for(k in ZDEF)o[k]=ZDEF[k];for(k in z)if(String(z[k]||"").trim())o[k]=z[k];return o}
 function zeitLeg(){var z=zeiten(),l=[];[["f1","1. Frühstück"],["f2","2. Frühstück"],["ci","Check-in"],["er","Erreichbar"]].forEach(function(x){if(z[x[0]])l.push(x[1]+" "+z[x[0]])});return (l.length?" · Zeiten der Schichten: "+l.join(" · "):"")+(z.gast?" · Frühstück für Gäste: "+z.gast:"")}
 var NOT={},ST={geb:{},dauer:[],muell:[]},NX="",ND="",NART="info";
 function tagNotiz(k){var d=k.d,dt=new Date(d+"T12:00:00"),h="";var gk=pad(dt.getDate())+"."+pad(dt.getMonth()+1)+".",gn=Object.keys(ST.geb||{}).filter(function(n){return ST.geb[n]==gk});if(gn.length)h+='<div class="info">🎂 Geburtstag: '+esc(gn.join(", "))+"</div>";
