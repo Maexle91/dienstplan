@@ -499,6 +499,7 @@ function pAend(){el("psave").textContent="Speichert …";clearTimeout(PTIMER);PT
 var PUNDO=null;
 function bewirbt(n,d,s){if(nur2(n)&&s!="f2")return false;var w=PWU[n],tg=w&&w.tage&&w.tage[d],a=tg?(tg.s||[]):(w&&w.woche&&(!w.wocheBis||d<=w.wocheBis)?(w.woche[new Date(d+"T12:00:00").getDay()]||[]):[]);return a.indexOf(s)>=0||(s=="f2"&&a.indexOf("f1")>=0)}
 function pWoche(){var t=[],i;for(i=0;i<7;i++){var x=new Date(PW);x.setDate(PW.getDate()+i);t.push(isoD(x))}return t}
+function gebFrei(n,d,s){var g=ST.geb&&ST.geb[n];if(!g||g!==d.slice(8,10)+"."+d.slice(5,7)+".")return false;var t=PWU[n]&&PWU[n].tage&&PWU[n].tage[d],a=t?(t.s||[]):[];return !(a.indexOf(s)>=0||(s==="f2"&&a.indexOf("f1")>=0))}
 function pVorschlag(){var tage=pWoche(),alt={},sl=[],n=0;
  tage.forEach(function(d){var p=tagPlan(d);alt[d]=JSON.parse(JSON.stringify(p));["f1","ci","f2","er"].forEach(function(s){if(!p[s])sl.push([d,s])})});
  function pHat(n,d){var p=PL.tage[d];return p.f1==n||p.f2==n||p.ci==n}
@@ -507,7 +508,7 @@ function pVorschlag(){var tage=pWoche(),alt={},sl=[],n=0;
  function ex(n,d){return (PWU[n].tage[d].s||[]).indexOf("f2")>=0?1:0}
  function breite(n){var c=0;tage.forEach(function(d){["f1","f2","ci"].forEach(function(s){if(bew(n,d,s))c++})});return c}
  function wu(n){var v=PWU[n].proWoche;return v==null||v===""?null:Number(v)}
- function kand(d,s){return WN.filter(function(n){if(!bew(n,d,s)||istFrei(n,d)||imUrlaub(n,d)||weg(n,d)||istKrank(n,d))return false;if(s=="er")return true;if(pHat(n,d))return false;return wu(n)==null||anz(n)<wu(n)})}
+ function kand(d,s){return WN.filter(function(n){if(gebFrei(n,d,s))return false;if(!bew(n,d,s)||istFrei(n,d)||imUrlaub(n,d)||weg(n,d)||istKrank(n,d))return false;if(s=="er")return true;if(pHat(n,d))return false;return wu(n)==null||anz(n)<wu(n)})}
  function rest(n){return wu(n)==null?1:wu(n)-anz(n)}
  function plus(d,k){var x=new Date(d+"T12:00:00");x.setDate(x.getDate()+k);return isoD(x)}
  function hatAm(n,iso){var p=PL.tage[iso]||ausExcel(iso);return p.f1==n||p.f2==n||p.ci==n}
@@ -520,7 +521,7 @@ function pVorschlag(){var tage=pWoche(),alt={},sl=[],n=0;
   if(best<0)return;var d=sl[best][0],s=sl[best][1];
   bk.sort(function(a,b){if(er==2){var x=(PL.tage[d].ci==a?0:1)-(PL.tage[d].ci==b?0:1);return x||anz(a,1)-anz(b,1)}var wdd=new Date(d+"T12:00:00").getDay(),we=wdd==0||wdd==6;return (sN(a,d)-sN(b,d))||(er==1?ex(b,d)-ex(a,d):0)||(istTZ(b)-istTZ(a))||(we?(wkw(b)-wkw(a))||(weN(a,d)-weN(b,d)):0)||(rest(b)+0.6*nah(b,d))-(rest(a)+0.6*nah(a,d))||breite(a)-breite(b)});
   PL.tage[d][s]=bk[0];sl.splice(best,1);n++}}
- tage.forEach(function(d){var p=PL.tage[d],wd=new Date(d+"T12:00:00").getDay();["f1","f2","ci","er"].forEach(function(s){(ST.fest||[]).forEach(function(x){if(x.s!=s||x.wt.indexOf(wd)<0||p[s])return;var m=x.n;if(imUrlaub(m,d)||istFrei(m,d)||weg(m,d)||istKrank(m,d)||(p.ur||[]).indexOf(m)>=0)return;if(s!="er"&&(p.f1==m||p.f2==m||p.ci==m))return;if(s=="er"&&p.ci!=m&&(ST.fest||[]).some(function(y){return y.n==m&&y.s=="ci"&&y.wt.indexOf(wd)>=0}))return;p[s]=m;n++})})});sl=sl.filter(function(x){return !PL.tage[x[0]][x[1]]});
+ tage.forEach(function(d){var p=PL.tage[d],wd=new Date(d+"T12:00:00").getDay();["f1","f2","ci","er"].forEach(function(s){(ST.fest||[]).forEach(function(x){if(x.s!=s||x.wt.indexOf(wd)<0||p[s])return;var m=x.n;if(gebFrei(m,d,s))return;if(imUrlaub(m,d)||istFrei(m,d)||weg(m,d)||istKrank(m,d)||(p.ur||[]).indexOf(m)>=0)return;if(s!="er"&&(p.f1==m||p.f2==m||p.ci==m))return;if(s=="er"&&p.ci!=m&&(ST.fest||[]).some(function(y){return y.n==m&&y.s=="ci"&&y.wt.indexOf(wd)>=0}))return;p[s]=m;n++})})});sl=sl.filter(function(x){return !PL.tage[x[0]][x[1]]});
  fuell(0);fuell(1);fuell(2);
  tage.forEach(function(d){var p=PL.tage[d];if(p.hm&&p.hm.length)return;HM.forEach(function(x){var w=PWU[x];if(w&&w.tage&&w.tage[d]&&(w.tage[d].s||[]).length&&!w.tage[d].frei&&!imUrlaub(x,d)){hmSetz(d,x);n++}})});
  tage.forEach(function(d){var p=PL.tage[d];WN.forEach(function(x){if(imUrlaub(x,d)&&(p.ur||[]).indexOf(x)<0){urSetz(d,x);n++}})});
