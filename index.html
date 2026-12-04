@@ -512,13 +512,13 @@ function pVorschlag(){var tage=pWoche(),alt={},sl=[],n=0;
  function pHat(n,d){var p=PL.tage[d];return p.f1==n||p.f2==n||p.ci==n}
  function anz(n,k){var c=0;tage.forEach(function(d){if(k?PL.tage[d].er==n:pHat(n,d))c++});return c}
  function bew(n,d,s){return bewirbt(n,d,s)}
- function ex(n,d){return (PWU[n].tage[d].s||[]).indexOf("f2")>=0?1:0}
+ function ex(n,d){var w=PWU[n],t=w&&w.tage&&w.tage[d],a=t?(t.s||[]):(w&&w.woche&&(!w.wocheBis||d<=w.wocheBis)?(w.woche[new Date(d+"T12:00:00").getDay()]||[]):[]);return a.indexOf("f2")>=0?1:0}
  function breite(n){var c=0;tage.forEach(function(d){["f1","f2","ci"].forEach(function(s){if(bew(n,d,s))c++})});return c}
  function wu(n){var v=PWU[n].proWoche;return v==null||v===""?null:Number(v)}
  function kand(d,s){return WN.filter(function(n){if(gebFrei(n,d,s))return false;if(!bew(n,d,s)||istFrei(n,d)||imUrlaub(n,d)||weg(n,d)||istKrank(n,d))return false;if(s=="er")return true;if(pHat(n,d))return false;return wu(n)==null||anz(n)<wu(n)})}
  function rest(n){return wu(n)==null?1:wu(n)-anz(n)}
  function plus(d,k){var x=new Date(d+"T12:00:00");x.setDate(x.getDate()+k);return isoD(x)}
- function hatAm(n,iso){var p=PL.tage[iso]||ausExcel(iso);return p.f1==n||p.f2==n||p.ci==n}
+ function hatAm(n,iso){var p=PL.tage[iso]||ausExcel(iso)||{};return p.f1==n||p.f2==n||p.ci==n}
  function nah(n,d){return (hatAm(n,plus(d,-1))?1:0)+(hatAm(n,plus(d,1))?1:0)}
  function sond(d){var m=d.slice(5);return m=="12-24"||m=="12-25"||m=="12-26"||m=="12-31"||m=="01-01"}
  function sN(n,d){if(!sond(d))return 0;var c=0,k,x;for(k=-9;k<=9;k++){if(!k)continue;x=plus(d,k);if(sond(x)&&hatAm(n,x))c++}return c}
