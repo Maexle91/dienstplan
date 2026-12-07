@@ -509,10 +509,10 @@ var STITEL={er:"Erreichbar",f1:"Frühstück",f2:"Frühstück ab ca 25 Pax",ci:"C
 function tagIn(d){var r=null;W.forEach(function(w){w.forEach(function(k){if(k.d==d)r=k})});return r}
 function mische(plan){if(!plan||!plan.tage)return;Object.keys(plan.tage).sort().forEach(function(d){var p=plan.tage[d],k=tagIn(d);
  if(!k){var mo=montag(new Date(d+"T12:00:00")),wk=[];for(var i=0;i<7;i++){var x=new Date(mo);x.setDate(mo.getDate()+i);wk.push({d:isoD(x),z:[],i:[]})}W.push(wk);W.sort(function(a,b){return a[0].d<b[0].d?-1:1});k=tagIn(d)}
- ["er","f1","f2","ci"].forEach(function(s){if(!(s in p))return;var row=null;k.z.forEach(function(z){if(skey(z[0])==s)row=z});if(row)row[1]=p[s]||"";else k.z.push([STITEL[s],p[s]||""])});
+ ["f1","f2","ci","er"].forEach(function(s){if(!(s in p))return;var row=null;k.z.forEach(function(z){if(skey(z[0])==s)row=z});if(row)row[1]=p[s]||"";else k.z.push([STITEL[s],p[s]||""])});
  if(p.hm){var ht=p.hm.map(function(x){return x.n+(x.t?" ("+x.t+")":"")}).join(", "),hr=null;k.z.forEach(function(z){if(z[0].toLowerCase().indexOf("hausmeister")==0)hr=z});if(hr)hr[1]=ht;else if(ht)k.z.push(["Hausmeister",ht])}
  if(p.ur){var ut=p.ur.join(", "),urw=null;k.z.forEach(function(z){if(z[0].toLowerCase().indexOf("urlaub")==0)urw=z});if(urw)urw[1]=ut;else if(ut)k.z.push(["Urlaub",ut])}
- k.z.sort(function(a,b){var o=["er","f1","f2","ci"],x=o.indexOf(skey(a[0])),y=o.indexOf(skey(b[0]));return(x<0?9:x)-(y<0?9:y)})})}
+ k.z.sort(function(a,b){var o=["f1","f2","ci","er"],x=o.indexOf(skey(a[0])),y=o.indexOf(skey(b[0]));return(x<0?9:x)-(y<0?9:y)})})}
 function ausExcel(d){var k=tagIn(d),e={};if(!k)return e;k.z.forEach(function(z){if(z[0].toLowerCase().indexOf("urlaub")==0){if(z[1])e.ur=teile(z[1]);return}var s=skey(z[0]);if(s&&z[1])e[s]=teile(z[1])[0].split(" ")[0]});return e}
 function tagPlan(d){if(!PL.tage[d])PL.tage[d]=ausExcel(d);return PL.tage[d]}
 function imUrlaub(n,d){var w=PWU[n];return !!(w&&(w.urlaub||[]).some(function(u){return u.von<=d&&d<=u.bis}))}
