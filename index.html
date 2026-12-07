@@ -294,7 +294,7 @@ function zeige(){
  document.getElementById("kw").textContent="KW "+kwNr(w[0].d);
  document.getElementById("range").textContent=kurz(w[0].d)+" – "+kurz(w[w.length-1].d)+w[w.length-1].d.slice(0,4);
  document.getElementById("prev").disabled=idx<=0;document.getElementById("next").disabled=idx>=W.length-1;
- var titel=[];w.forEach(function(k){k.z.forEach(function(z){if(z[0].toLowerCase().indexOf("hausmeister")!=0&&z[0].toLowerCase().indexOf("urlaub")!=0&&(z[1]||z[0].toLowerCase().indexOf("frühstück ab")==0)&&titel.indexOf(z[0])<0)titel.push(z[0])})});titel.sort(function(a,b){var o=["er","f1","f2","ci"],x=o.indexOf(skey(a)),y=o.indexOf(skey(b));return(x<0?9:x)-(y<0?9:y)});
+ var titel=[];w.forEach(function(k){k.z.forEach(function(z){if(z[0].toLowerCase().indexOf("hausmeister")!=0&&z[0].toLowerCase().indexOf("urlaub")!=0&&(z[1]||z[0].toLowerCase().indexOf("frühstück ab")==0)&&titel.indexOf(z[0])<0)titel.push(z[0])})});titel.sort(function(a,b){var o=["f1","f2","ci","er"],x=o.indexOf(skey(a)),y=o.indexOf(skey(b));return(x<0?9:x)-(y<0?9:y)});
  var h="";
  w.forEach(function(k){
   var d=new Date(k.d+"T12:00:00"),heute=k.d==T,alt=k.d<T,weg=alt&&!ALTZ&&altN(w)>0;
