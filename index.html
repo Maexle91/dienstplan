@@ -799,4 +799,52 @@ meld('<span class="hop">'+saison()+'</span> Dienstplan wird geladen …');
 fetch("daten.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){var d=b64(x.trim());return crypto.subtle.importKey("raw",b64(k),"AES-GCM",false,["decrypt"]).then(function(key){return crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(0,12)},key,d.slice(12))})}).then(function(buf){var o=JSON.parse(new TextDecoder().decode(buf));W=o.W;STAND=o.stand;W.forEach(function(w){w.forEach(function(k){k.i=(k.i||[]).filter(function(x){return !/geburtstag|ladys um 11|wäsche verräumen/i.test(x)});k.z.forEach(function(z){if(z[0].toLowerCase().indexOf("urlaub")==0&&/geburtstag/i.test(z[1]||""))z[1]=String(z[1]).split(/\s*,\s*/).filter(function(x){return !/geburtstag/i.test(x)}).join(", ")})})});return hx(k).then(function(h){TEAM=h;return api("GET","/plan")}).then(function(j){APIOK=!!j;if(j){NOT=j.notizen||{};if(j.stamm)ST=j.stamm;GESCH=j.gesch||[];if(j.ok){ICHN=j.ich||"";KALT=j.kal||"";TSL=j.tausch||[];PLANER=!!j.planer;if(ICH&&!ICHN){ICH="";try{localStorage.removeItem("dp_ich")}catch(e){}}}}if(j&&j.plan){PUB=j.plan;mische(j.plan)}}).catch(function(){}).then(function(){if(APIOK&&!ICHN&&!EIN){try{localStorage.removeItem("dp_k");localStorage.removeItem("dp_ich")}catch(e){}ohneK();return}kuerz();start();oKnopf();ichAnw();if(EIN)iOpen("ein");else if(OER)oOpen(true);else if(OFFEN)oOpen()})}).catch(function(){var kr=0;try{kr=parseInt(sessionStorage.getItem("dp_kr")||"0",10)}catch(e){}if(Date.now()-kr<120000){meld("Der Dienstplan wird gerade aktualisiert. Bitte in ein bis zwei Minuten neu laden.");return}try{localStorage.removeItem("dp_k")}catch(e){}if(!ICH){ohneK();return}api("GET","/ich/schluessel").then(function(j){if(j&&j.ok&&j.k){try{localStorage.setItem("dp_k",j.k);sessionStorage.setItem("dp_kr",String(Date.now()))}catch(e){}location.replace(location.pathname)}else{try{localStorage.removeItem("dp_ich")}catch(e){}ohneK()}}).catch(function(){ohneK()})})})();
 
 (function(){var last=Date.now();["pointerdown","keydown","wheel","touchstart"].forEach(function(e){document.addEventListener(e,function(){last=Date.now()},{passive:true,capture:true})});function zu(){[].forEach.call(document.querySelectorAll("#planer details.pma[open]"),function(d){d.open=false})}setInterval(function(){if(Date.now()-last>30*60000)zu()},60000);document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-last>30*60000)zu()});var pl=document.getElementById("planer"),warOffen=false;new MutationObserver(function(){var offen=document.body.classList.contains("p")||(pl&&!pl.hidden&&pl.offsetParent!==null);if(warOffen&&!offen)zu();warOffen=offen}).observe(document.body,{attributes:true,subtree:false,attributeFilter:["class"]});if(pl)new MutationObserver(function(){var offen=!pl.hidden&&pl.offsetParent!==null;if(warOffen&&!offen)zu();warOffen=offen}).observe(pl,{attributes:true,attributeFilter:["hidden","style","class"]})})();
-</script></body></html>
+</script><script>
+/* Reinigungsservice-Ansicht (Rolle rs): eigene Startseite mit Putzliste, Info ans Tablet, Hausmeister-Meldung */
+(function(){
+var RSD=null,RSI=[],RSOK=false,RSB=false,RSM="";
+function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function hm(ts){var d=new Date(ts);return("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function css(){if(document.getElementById("rscss"))return;var s=document.createElement("style");s.id="rscss";s.textContent=
+"#rsv{position:fixed;inset:0;z-index:9000;background:#f4f5f7;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#1d2125}"+
+"#rsv .w{max-width:640px;margin:0 auto;padding:16px 14px 40px}"+
+"#rsv h1{font-size:24px;margin:4px 0 2px}#rsv .st{color:#6b7280;font-size:14px;margin-bottom:14px}"+
+"#rsv .bx{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}"+
+"#rsv h2{font-size:17px;margin:0 0 10px;display:flex;justify-content:space-between}#rsv h2 span{color:#6b7280;font-weight:500;font-size:14px}"+
+"#rsv .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}"+
+"#rsv .z{border:0;border-radius:12px;background:#eef1f5;padding:10px 6px;text-align:center;font:inherit;cursor:pointer}"+
+"#rsv .z b{display:block;font-size:20px}#rsv .z i{display:block;font-style:normal;font-size:12px;color:#6b7280;margin-top:2px}"+
+"#rsv .z.a{background:#e3f4ea}#rsv .z.a i{color:#1f7a4a}#rsv .z.o i{color:#b45309}"+
+"#rsv .z.f{background:#1f7a4a;color:#fff}#rsv .z.f i{color:#d7f5e4}"+
+"#rsv textarea,#rsv select{width:100%;box-sizing:border-box;border:1px solid #d6dae0;border-radius:10px;padding:10px;font:inherit;font-size:16px;background:#fff}"+
+"#rsv textarea{height:70px;resize:vertical}#rsv .bt{margin-top:8px;border:0;border-radius:10px;background:#2b5ea8;color:#fff;font:inherit;font-weight:600;padding:12px 16px;width:100%;cursor:pointer}"+
+"#rsv .bt[disabled]{opacity:.5}#rsv .ms{font-size:14px;margin-top:6px;color:#1f7a4a}#rsv .ms.err{color:#b91c1c}"+
+"#rsv .il{list-style:none;padding:0;margin:10px 0 0}#rsv .il li{font-size:14px;padding:6px 0;border-top:1px solid #eef0f2}#rsv .il li span{color:#6b7280}"+
+"#rsv .hw{font-size:14px;color:#374151;white-space:pre-line;margin-top:8px}#rsv .top{display:flex;justify-content:space-between;align-items:flex-start}"+
+"#rsv .lk{border:0;background:#e5e7eb;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}";
+document.head.appendChild(s)}
+function zeig(){var v=document.getElementById("rsv");if(!v){v=document.createElement("div");v.id="rsv";document.body.appendChild(v);v.addEventListener("click",klick)}
+var p=RSD||{},hk=p.haken||{},abl=p.abl||{},nm=(typeof ICHN!=="undefined"&&ICHN)||"";
+function kach(z,ab){var f=!!hk[z],st=ab?(abl[z]==="a"?"a":"o"):"";var t=f?"fertig ✓":(ab?(st==="a"?"ausgecheckt":"Gast noch da"):"Bleibe");return '<button type="button" class="z '+(f?"f":st)+'" data-zi="'+e(z)+'"><b>'+e(z)+"</b><i>"+t+"</i></button>"}
+var ab=p.ab||[],bl=p.bl||[],fe=ab.concat(bl).filter(function(z){return hk[z]}).length;
+var dat=p.datum?p.datum.split("-").reverse().join("."):"";
+var zim=[];[1,2].forEach(function(e2){for(var i=1;i<=11;i++)zim.push(String(e2*100+i))});
+var h='<div class="w"><div class="top"><div><h1>🧹 Putzliste</h1><div class="st">Hallo '+e(nm)+(dat?" · für "+e(dat):"")+(p.stand?" · Stand "+hm(p.stand):"")+'</div></div><button type="button" class="lk" data-a="neu">↻ Aktualisieren</button></div>';
+if(!RSD||!p.datum)h+='<div class="bx">Noch keine Putzliste da. Sie kommt am Vorabend aus Mews.</div>';else{
+h+='<div class="bx"><h2>Abreise <span>'+ab.length+" Zimmer</span></h2>"+(ab.length?'<div class="g">'+ab.map(function(z){return kach(z,true)}).join("")+"</div>":"Keine Abreisen.")+"</div>";
+h+='<div class="bx"><h2>Bleibe <span>'+bl.length+" Zimmer</span></h2>"+(bl.length?'<div class="g">'+bl.map(function(z){return kach(z,false)}).join("")+"</div>":"Keine Bleibezimmer.")+(p.zus?'<div class="hw">🛋️ Zusatzbetten: '+e(p.zus)+"</div>":"")+(p.hinw?'<div class="hw">'+e(p.hinw)+"</div>":"")+'<div class="st" style="margin:10px 0 0">'+fe+" von "+(ab.length+bl.length)+" fertig · Zimmer antippen zum Abhaken</div></div>"}
+h+='<div class="bx"><h2>Info an die Rezeption</h2><textarea id="rsit" placeholder="z. B. Babybett steht noch in 206"></textarea><button type="button" class="bt" data-a="info">Ans Rezeptions-Tablet schicken</button><div class="ms" id="rsim"></div>'+(RSI.length?'<ul class="il">'+RSI.slice().reverse().map(function(x){return "<li>"+e(x.t)+" <span>· "+hm(x.ts)+(x.weg?" · gesehen ✓":"")+"</span></li>"}).join("")+"</ul>":"")+"</div>";
+h+='<div class="bx"><h2>Etwas kaputt?</h2><select id="rshz"><option value="">Wo? bitte wählen</option>'+zim.map(function(z){return '<option value="Zimmer '+z+'">Zimmer '+z+"</option>"}).join("")+'<option>Allgemein</option><option>Rezeption</option><option>Café</option><option>Küche</option><option>Außen</option><option>Sonstiges</option></select><textarea id="rsht" style="margin-top:8px" placeholder="Was ist kaputt?"></textarea><button type="button" class="bt" data-a="hm">An den Hausmeister melden</button><div class="ms" id="rshm"></div></div>';
+h+="</div>";v.innerHTML=h}
+function lade(){return api("GET","/putz").then(function(j){if(j&&j.ok&&j.rs){RSD=j.putz||null;RSI=j.info||[];if(!RSOK){RSOK=true;css();setInterval(function(){if(!RSB&&!document.activeElement.closest("#rsv textarea,#rsv select"))lade()},60000)}zeig()}return j})}
+function klick(ev){var t=ev.target.closest("[data-zi],[data-a]");if(!t||RSB)return;
+if(t.dataset.zi){var z=t.dataset.zi,an=!((RSD&&RSD.haken)||{})[z];RSB=true;api("POST","/putz/haken",{zi:z,an:an}).then(function(j){RSB=false;if(j&&j.ok){RSD=j.putz;zeig()}}).catch(function(){RSB=false});return}
+var a=t.dataset.a;
+if(a==="neu"){lade();return}
+if(a==="info"){var x=document.getElementById("rsit").value.trim();if(!x)return;RSB=true;t.disabled=true;api("POST","/info",{t:x}).then(function(j){RSB=false;if(j&&j.ok){RSI=j.info||RSI;zeig();document.getElementById("rsim").textContent="Gesendet – erscheint auf dem Tablet an der Rezeption."}else{t.disabled=false;document.getElementById("rsim").textContent="Hat nicht geklappt, bitte nochmal.";document.getElementById("rsim").className="ms err"}}).catch(function(){RSB=false;t.disabled=false});return}
+if(a==="hm"){var zz=document.getElementById("rshz").value,tx=document.getElementById("rsht").value.trim(),m=document.getElementById("rshm");if(!zz||!tx){m.className="ms err";m.textContent="Bitte Ort wählen und kurz beschreiben.";return}RSB=true;t.disabled=true;api("POST","/aufgaben",{t:tx,z:zz}).then(function(j){RSB=false;t.disabled=false;if(j&&j.ok){document.getElementById("rsht").value="";document.getElementById("rshz").value="";m.className="ms";m.textContent="Gemeldet. Danke!"}else{m.className="ms err";m.textContent="Hat nicht geklappt, bitte nochmal."}}).catch(function(){RSB=false;t.disabled=false});return}}
+var n=0;function chk(){n++;if(typeof ICHN!=="undefined"&&ICHN&&typeof api==="function"){lade().catch(function(){});return}if(n<400)setTimeout(chk,700)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",chk);else chk();
+})();
+</script>
+</body></html>
